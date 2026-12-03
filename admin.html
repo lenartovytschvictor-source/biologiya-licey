@@ -50,17 +50,94 @@ function b64text(s){ return btoa(unescape(encodeURIComponent(s))); }
 var TR = {а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia','’':'',"'":''};
 function slug(s){ return s.toLowerCase().split('').map(function(c){ return TR[c] != null ? TR[c] : c; }).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'urok'; }
 
-// один коміт з кількома змінами: files = [{path, b64}] ; remove = [path]
-function commit(message, files, remove){
-  var ref, base;
+// Назви, зіпсовані розпакуванням архіву в Windows (UTF-8, прочитаний як CP866): «╨Я╨╗╨░╨╜» → «План»
+var CP866 = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмноп░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀рстуфхцчшщъыьэюяЁёЄєЇїЎў°∙·√№¤■ ';
+function unmangle(p){
+  if (!/[╨╤]/.test(p)) return p;
+  var bytes = [];
+  for (var i = 0; i < p.length; i++) { var ch = p.charAt(i), c = p.charCodeAt(i);
+    if (c < 128) bytes.push(c); else { var k = CP866.indexOf(ch); if (k < 0) return p; bytes.push(128 + k); } }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)); } catch (e) { return p; }
+}
+function unb64(s){ var bin = atob(String(s).replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder('utf-8').decode(u); }
+
+// Список уроків (data/uroky.json) з файлів репозиторію — те саме, що scripts/build.py
+var KEYS = { 'номер': 'num', 'тема': 'title', 'дата': 'date', 'домашнє': 'hw', 'домашнє завдання': 'hw' };
+function readInfo(txt){
+  var d = { links: [] };
+  String(txt || '').replace(/^﻿/, '').split(/\r?\n/).forEach(function(line){
+    var i = line.indexOf(':'); if (i < 0) return;
+    var label = line.slice(0, i).trim(), v = line.slice(i + 1).trim(); if (!v) return;
+    if (/^http/i.test(v)) { d.links.push({ label: label || 'Посилання', url: v }); return; }
+    var key = KEYS[label.toLowerCase()]; if (key) d[key] = v;
+  });
+  return d;
+}
+function firstInt(s){ var m = /\d+/.exec(s || ''); return m ? +m[0] : null; }
+function cmp(a, b){ return a < b ? -1 : a > b ? 1 : 0; }
+function buildIndex(paths, infos){
+  var dirs = {};
+  paths.forEach(function(p){ var m = /^uroky\/([^\/]+)\/([^\/]+)\/([^\/]+)$/.exec(p); if (!m || m[3].charAt(0) === '.' || m[2].charAt(0) === '.' || firstInt(m[1]) == null) return;
+    var id = m[1] + '/' + m[2]; (dirs[id] = dirs[id] || { cdir: m[1], ldir: m[2], files: [] }).files.push(m[3]); });
+  var out = Object.keys(dirs).map(function(id){
+    var d = dirs[id], info = readInfo(infos['uroky/' + id + '/info.txt']), files = d.files.slice().sort(cmp);
+    var ext = function(re){ return files.filter(function(f){ return re.test(f); }); };
+    var title = info.title || d.ldir.replace(/^\d+[\s._-]*/, '').replace(/[-_]/g, ' ').trim() || d.ldir;
+    var num = info.num || '';
+    var key = firstInt(num) != null ? firstInt(num) : (firstInt(d.ldir) || 0);
+    return { cls: firstInt(d.cdir), id: id, num: num, title: title, date: info.date || '', hw: info.hw || '',
+      pdf: ext(/\.pdf$/i), docs: ext(/\.(docx|doc|odt)$/i), pptx: ext(/\.(pptx|ppt)$/i), sheets: ext(/\.(html|htm)$/i),
+      links: info.links, sort: [key, d.ldir] };
+  });
+  out.sort(function(a, b){ return a.cls - b.cls || a.sort[0] - b.sort[0] || cmp(a.sort[1], b.sort[1]); });
+  return out;
+}
+
+// Один коміт: files = [{path, b64}] ; remove = [path] ; removeDir = 'uroky/…/' (видалити всю папку).
+// Заодно виправляє зіпсовані назви файлів і оновлює data/uroky.json. Повертає новий список уроків.
+function commit(message, files, remove, removeDir){
+  var ref, base, existing = {}, index;
   return gh('/git/ref/heads/' + R.branch).then(function(r){ ref = r.object.sha; return gh('/git/commits/' + ref); })
-  .then(function(c){ base = c.tree.sha;
-    return Promise.all(files.map(function(f){ return gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } }).then(function(b){ return { path: f.path, mode: '100644', type: 'blob', sha: b.sha }; }); }));
-  }).then(function(entries){
-    (remove || []).forEach(function(p){ entries.push({ path: p, mode: '100644', type: 'blob', sha: null }); });
-    return gh('/git/trees', { method: 'POST', body: { base_tree: base, tree: entries } });
+  .then(function(c){ base = c.tree.sha; return gh('/git/trees/' + base + '?recursive=1'); })
+  .then(function(t){
+    t.tree.forEach(function(x){ if (x.type === 'blob') existing[x.path] = { sha: x.sha, mode: x.mode }; });
+    var entries = [], final = {}, del = {};
+    Object.keys(existing).forEach(function(p){ final[p] = existing[p].sha; });
+    // виправлення назв
+    Object.keys(existing).forEach(function(p){ var q = unmangle(p); if (q !== p && !existing[q]) {
+      entries.push({ path: q, mode: existing[p].mode, type: 'blob', sha: existing[p].sha }); final[q] = existing[p].sha; del[p] = 1; } });
+    // видалення — лише того, що справді є
+    (remove || []).forEach(function(p){ if (existing[p]) del[p] = 1; });
+    if (removeDir) Object.keys(existing).forEach(function(p){ if (p.indexOf(removeDir) === 0) del[p] = 1; });
+    Object.keys(del).forEach(function(p){ delete final[p]; entries.push({ path: p, mode: existing[p].mode, type: 'blob', sha: null }); });
+    files.forEach(function(f){ final[f.path] = 'new'; });
+    // вміст info.txt для списку уроків
+    var infos = {}, fresh = {};
+    files.forEach(function(f){ if (/\/info\.txt$/.test(f.path)) fresh[f.path] = unb64(f.b64); });
+    var need = Object.keys(final).filter(function(p){ return /^uroky\/[^\/]+\/[^\/]+\/info\.txt$/.test(p); });
+    return Promise.all(need.map(function(p){
+      if (fresh[p] != null) { infos[p] = fresh[p]; return null; }
+      return gh('/git/blobs/' + final[p]).then(function(b){ infos[p] = unb64(b.content); });
+    })).then(function(){
+      index = buildIndex(Object.keys(final), infos);
+      var all = files.concat([{ path: 'data/uroky.json', b64: b64text(JSON.stringify(index, null, 1)) }]);
+      return Promise.all(all.map(function(f){ return gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } }).then(function(b){ return { path: f.path, mode: '100644', type: 'blob', sha: b.sha }; }); }));
+    }).then(function(news){
+      var newPaths = {}; news.forEach(function(n){ newPaths[n.path] = 1; });
+      entries = entries.filter(function(e){ return !(e.sha === null && newPaths[e.path]); });
+      return gh('/git/trees', { method: 'POST', body: { base_tree: base, tree: entries.concat(news) } });
+    });
   }).then(function(t){ return gh('/git/commits', { method: 'POST', body: { message: message, tree: t.sha, parents: [ref] } }); })
-  .then(function(c){ return gh('/git/refs/heads/' + R.branch, { method: 'PATCH', body: { sha: c.sha } }); });
+  .then(function(c){ return gh('/git/refs/heads/' + R.branch, { method: 'PATCH', body: { sha: c.sha } }); })
+  .then(function(){ return index; });
+}
+
+// Кнопка «Полагодити сайт»: виправляє назви файлів і перебудовує список уроків, нічого не додаючи
+function repair(btn){
+  btn.disabled = true; btn.textContent = 'Лагоджу…';
+  commit('Виправлено назви файлів і список уроків', [], [])
+  .then(function(ix){ lessons = ix; listRender(); say('ok', 'Готово. Назви файлів виправлено, список уроків оновлено. Сайт оновиться за 1–2 хвилини.'); btn.textContent = 'Полагодити сайт'; btn.disabled = false; })
+  .catch(function(e){ say('bad', 'Не вдалося: ' + E(e.message)); btn.textContent = 'Полагодити сайт'; btn.disabled = false; });
 }
 
 function login(){
@@ -88,11 +165,12 @@ function login(){
 }
 
 function main(){
-  app.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>Адмін: уроки</h1><button class="small" id="out">Вийти</button></div>' +
+  app.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>Адмін: уроки</h1><div class="btns"><button class="small" id="fix">Полагодити сайт</button><button class="small" id="out">Вийти</button></div></div>' +
     '<p class="sub">Після збереження сайт оновлюється за 1–2 хвилини.</p><div id="msg" aria-live="polite"></div>' +
     '<section class="task"><h2>Додати новий урок</h2><div id="newform"></div></section>' +
     '<section class="task"><h2>Наявні уроки</h2><div class="tabs2" id="ct"></div><div id="lst">Завантаження…</div></section>';
   document.getElementById('out').onclick = function(){ try { localStorage.removeItem(TK); } catch (e) {} token = ''; login(); };
+  document.getElementById('fix').onclick = function(){ repair(this); };
   form(document.getElementById('newform'), null);
   APP.load().then(function(all){ lessons = all; listRender(); });
 }
@@ -134,11 +212,9 @@ function form(box, l){
     q('save').disabled = true; q('save').textContent = 'Зберігаю…'; say('info', 'Завантажую файли…');
     Promise.all(picked.map(function(f){ return b64file(f).then(function(b){ return { path: dir + '/' + f.name.replace(/[\\/]/g, '_'), b64: b }; }); }))
     .then(function(files){ files.push({ path: dir + '/info.txt', b64: b64text(info) }); return commit((l ? 'Змінено урок: ' : 'Новий урок: ') + title, files, remove); })
-    .then(function(){
-      say('ok', 'Збережено. Урок з’явиться на сайті за 1–2 хвилини. <a href="https://github.com/' + R.owner + '/' + R.name + '/actions" target="_blank" rel="noopener">Стан оновлення</a>');
-      var fake = { cls: cls, id: dir.replace(/^uroky\//, ''), num: num, title: title, date: q('date').value.trim(), hw: q('hw').value.trim(), pdf: [], docs: [], pptx: [], sheets: [], links: [] };
-      if (l) { lessons = lessons.map(function(x){ return x.id === l.id ? Object.assign({}, l, fake, { pdf: l.pdf, docs: l.docs, pptx: l.pptx, sheets: l.sheets }) : x; }); }
-      else { lessons.push(fake); form(box, null); }
+    .then(function(ix){
+      say('ok', 'Збережено. Урок з’явиться на сайті за 1–2 хвилини.');
+      lessons = ix; if (!l) form(box, null);
       curCls = cls; listRender();
     })
     .catch(function(e){ q('save').disabled = false; q('save').textContent = l ? 'Зберегти зміни' : 'Додати урок';
@@ -160,10 +236,8 @@ function listRender(){
     var l = ls[+b.dataset.d];
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно видалити?'; return; }
     b.disabled = true; b.textContent = 'Видаляю…';
-    var paths = [].concat(l.pdf, l.docs, l.pptx, l.sheets, ['info.txt']).map(function(f){ return 'uroky/' + l.id + '/' + f; });
-    gh('/contents/' + encodeURI('uroky/' + l.id) + '?ref=' + R.branch).then(function(items){ return items.map(function(x){ return x.path; }); }).catch(function(){ return paths; })
-    .then(function(all){ return commit('Видалено урок: ' + l.title, [], all); })
-    .then(function(){ lessons = lessons.filter(function(x){ return x.id !== l.id; }); listRender(); say('ok', 'Урок «' + E(l.title) + '» видалено. Сайт оновиться за 1–2 хвилини.'); })
+    commit('Видалено урок: ' + l.title, [], [], 'uroky/' + l.id + '/')
+    .then(function(ix){ lessons = ix; listRender(); say('ok', 'Урок «' + E(l.title) + '» видалено. Сайт оновиться за 1–2 хвилини.'); })
     .catch(function(e){ b.disabled = false; b.textContent = 'Видалити'; say('bad', 'Не вдалося видалити: ' + E(e.message)); });
   }; });
 }
