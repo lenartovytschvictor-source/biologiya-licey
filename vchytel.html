@@ -29,6 +29,24 @@
 <pre id="code">function doPost(e) {
   var d = JSON.parse(e.postData.contents);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var safe = function (v) {
+    v = String(v == null ? '' : v);
+    return /^[=+\-@]/.test(v) ? "'" + v : v;
+  };
+
+  // Події режиму контролю (вихід зі сторінки тощо) — на вкладку «Виходи»
+  if (d.type === 'event') {
+    var ev = ss.getSheetByName('Виходи') || ss.insertSheet('Виходи', 0);
+    if (ev.getLastRow() === 0) {
+      ev.appendRow(['Час', 'Аркуш', 'Клас', 'Прізвище, ім’я', 'Подія', 'Був поза сторінкою, с', 'Виходів усього']);
+      ev.setFrozenRows(1);
+    }
+    ev.appendRow([new Date(), safe(d.sheet), safe(d.klas), safe(d.name), safe(d.event), d.seconds, d.exits]);
+    if (/вийшов|закрив/.test(d.event)) ev.getRange(ev.getLastRow(), 1, 1, 7).setBackground('#f8d7d3');
+    return ContentService.createTextOutput('ok');
+  }
+
+  // Відповіді робочого аркуша — на вкладку з назвою аркуша
   var name = String(d.sheet || 'Аркуш').slice(0, 90);
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
@@ -36,18 +54,29 @@
       'Бали вчителя (з ' + d.manualMax + ')', 'Разом'].concat(d.labels));
     sh.setFrozenRows(1);
   }
-  var safe = function (v) {
-    v = String(v == null ? '' : v);
-    return /^[=+\-@]/.test(v) ? "'" + v : v;
-  };
   sh.appendRow([new Date(), safe(d.klas), safe(d.name), d.auto, d.autoMax, '', '']
     .concat((d.answers || []).map(safe)));
   var r = sh.getLastRow();
   sh.getRange(r, 7).setFormula('=D' + r + '+F' + r);
+  if (d.exits != null) {
+    var c = 6 + d.labels.length; // дві останні колонки — виходи
+    if (sh.getRange(1, c).getValue() === '') sh.getRange(1, c, 1, 2).setValues([['Виходів зі сторінки', 'Поза сторінкою, с']]);
+    if (d.exits &gt; 0) sh.getRange(r, 1, 1, 3).setBackground('#f8d7d3');
+  }
   return ContentService.createTextOutput('ok');
 }</pre>
 <button class="big" type="button" id="copy">Копіювати код</button>
 <p id="copied" class="sub" aria-live="polite"></p>
+</section>
+<section class="task">
+<h2>Як оновити код (якщо таблицю вже підключено)</h2>
+<ol class="steps"><li>Таблиця → <b>Розширення → Apps Script</b>. Замініть увесь код новим і натисніть <b>Ctrl+S</b>.</li>
+<li><b>Ввести в дію → Керувати введеннями в дію</b> → олівець ✎ → «Версія»: <b>Нова версія</b> → <b>Ввести в дію</b>. Адреса <code>/exec</code> залишається та сама.</li></ol>
+</section>
+<section class="task">
+<h2>Режим контролю (для тестів)</h2>
+<p>В адмінці біля уроку поставте галочку «Режим контролю». Тоді учень починає роботу кнопкою «Почати роботу», аркуш відкривається на весь екран, а кожен вихід (інша вкладка, згорнутий браузер, інша програма, закриття сторінки) одразу записується на вкладку <b>«Виходи»</b> — з часом і тривалістю. У рядку з відповідями учня з’являються колонки «Виходів зі сторінки» і «Поза сторінкою, с»; якщо виходи були, ім’я учня підсвічується червоним.</p>
+<p class="note">Повністю заборонити вихід браузер не дозволяє — режим не блокує, а фіксує. Вимкнення екрана планшета теж рахується як вихід (видно за тривалістю).</p>
 </section>
 <section class="task">
 <h2>Як перевіряти</h2>

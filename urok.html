@@ -23,7 +23,7 @@ APP.load().then(function(all){
   h += '<div class="lhead">' + APP.numBox(l) + '<div><h1>' + E(l.title) + '</h1><div class="meta">' + l.cls + ' клас' + (l.num ? ' · урок ' + E(l.num) : '') + (l.date ? ' · ' + E(l.date) : '') + '</div></div></div>';
   if (l.hw) h += '<section class="box hwbox"><h2>Домашнє завдання</h2><p>' + E(l.hw) + '</p></section>';
   if (l.sheets.length) h += '<section class="box"><h2>Робочий аркуш</h2><div class="btns">' + l.sheets.map(function(f, n){
-    return '<a class="btn sheet" href="' + APP.fileUrl(l.id, f) + '">Відкрити робочий аркуш' + (l.sheets.length > 1 ? ' ' + (n + 1) : '') + '</a>'; }).join('') + '</div></section>';
+    return '<a class="btn sheet" href="' + APP.fileUrl(l.id, f) + '">Відкрити робочий аркуш' + (l.sheets.length > 1 ? ' ' + (n + 1) : '') + '</a>'; }).join('') + '</div>' + (l.control ? '<p class="sub">Режим контролю: робота починається кнопкою, вихід зі сторінки бачить учитель.</p>' : '') + '</section>';
   var deckLinks = l.links.filter(function(x){ return /презентац/i.test(x.label); });
   var other = l.links.filter(function(x){ return !/презентац/i.test(x.label); });
   if (l.pdf.length || deckLinks.length) {
