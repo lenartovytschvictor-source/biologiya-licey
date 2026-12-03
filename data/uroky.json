@@ -619,5 +619,25 @@
    25,
    "11-imunokorektsiia"
   ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/27-praktychna-robota-2-rozrobka-rekomendats",
+  "num": "27",
+  "title": "Практична робота № 2. Розробка рекомендацій щодо профілактики захворювань",
+  "date": "07.12.2026",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [
+   "arkush.html"
+  ],
+  "control": false,
+  "links": [],
+  "sort": [
+   27,
+   "27-praktychna-robota-2-rozrobka-rekomendats"
+  ]
  }
 ]
