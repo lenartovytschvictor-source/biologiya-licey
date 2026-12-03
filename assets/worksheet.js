@@ -12,6 +12,7 @@
   root.appendChild(who);
 
   var inputs = []; // {get:fn, set:fn, label}
+  (WS.fixed || []).forEach(function(f){ inputs.push({ label: f.label, get: function(){ return f.value; }, set: function(){}, node: root }); });
   WS.tasks.forEach(function(t, ti){
     var box = el('section', { 'class': 'task' + (t.mil ? ' mil' : '') });
     box.appendChild(el('h2', null, 'Завдання ' + (ti + 1) + '. ' + esc(t.title)));
@@ -54,11 +55,24 @@
         inputs.push({ label: 'З' + (ti + 1) + ': ' + (si + 1), get: function(){ return val; }, set: function(v){ setv(v || ''); }, node: pair, auto: { task: ti, ok: t.answer[si] ? '+' : '–', w: t.pts / t.items.length } });
       });
     }
+    // картка з кількома полями: t.fields = ['Поле', …]; t.fixed = [{label, value}] — значення, що йдуть у таблицю без введення
+    if (t.type === 'fields') {
+      if (t.prompt) box.appendChild(el('p', null, esc(t.prompt)));
+      var pre = t.key || ('З' + (ti + 1));
+      (t.fixed || []).forEach(function(f){ inputs.push({ label: pre + ': ' + f.label, get: function(){ return f.value; }, set: function(){}, node: box }); });
+      t.fields.forEach(function(f, fi){
+        var ft = typeof f === 'string' ? f : f.t, fk = typeof f === 'string' ? f : (f.k || f.t);
+        var lab = el('label', { 'class': 'field' }); lab.appendChild(el('span', null, esc(ft)));
+        var tx = el('textarea', { rows: '2', 'class': 'short', placeholder: t.ph && t.ph[fi] ? t.ph[fi] : '' });
+        lab.appendChild(tx); box.appendChild(lab);
+        inputs.push({ label: pre + ': ' + fk, get: function(){ return tx.value.trim(); }, set: function(v){ tx.value = v || ''; }, node: tx });
+      });
+    }
     if (t.type === 'text') {
       if (t.prompt) box.appendChild(el('p', null, esc(t.prompt)));
       var ta = el('textarea', { 'aria-label': 'Відповідь на завдання ' + (ti + 1), placeholder: 'Ваша відповідь…' });
       box.appendChild(ta);
-      inputs.push({ label: 'З' + (ti + 1), get: function(){ return ta.value.trim(); }, set: function(v){ ta.value = v || ''; }, node: ta });
+      inputs.push({ label: t.key || ('З' + (ti + 1)), get: function(){ return ta.value.trim(); }, set: function(v){ ta.value = v || ''; }, node: ta });
     }
     root.appendChild(box);
   });
