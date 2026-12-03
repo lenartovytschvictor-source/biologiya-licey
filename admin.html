@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Адмін — уроки біології</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.form{display:grid;grid-template-columns:140px 140px 1fr;gap:12px}
+.form .full{grid-column:1 / -1}
+.files{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.files li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:10px;padding:8px 12px}
+.files label{font-weight:600;font-size:14px;color:var(--bad);display:flex;gap:6px;align-items:center}
+input[type=file]{font:inherit;padding:10px;border:1px dashed var(--line);border-radius:10px;width:100%;background:var(--bg)}
+input[type=password]{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+.admrow{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.admrow .num{width:56px;height:56px;font-size:18px}
+.small{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--head);cursor:pointer;min-height:40px}
+.small.del{color:var(--bad);border-color:var(--bad)}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs2 button{font:inherit;font-weight:700;border-radius:999px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;min-height:44px}
+.tabs2 button[aria-pressed="true"]{background:var(--head);color:var(--bg)}
+details summary{cursor:pointer;font-weight:700}
+@media (max-width:640px){.form{grid-template-columns:1fr 1fr}.form .t{grid-column:1 / -1}}
+</style>
+</head>
+<body>
+<div class="wrap ws" id="app"></div>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+APP.bar();
+var R = window.REPO, API = 'https://api.github.com/repos/' + R.owner + '/' + R.name, E = APP.esc;
+var TK = 'bio-admin-token', token = '';
+try { token = localStorage.getItem(TK) || ''; } catch (e) {}
+var app = document.getElementById('app'), lessons = [], curCls = 9;
+
+function gh(path, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({ 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }, opt.headers || {});
+  if (opt.body && typeof opt.body !== 'string') { opt.body = JSON.stringify(opt.body); opt.headers['Content-Type'] = 'application/json'; }
+  return fetch(API + path, opt).then(function(r){
+    return r.text().then(function(t){ var j = t ? JSON.parse(t) : {}; if (!r.ok) { var e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; });
+  });
+}
+function b64file(f){ return new Promise(function(ok, bad){ var fr = new FileReader(); fr.onload = function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror = bad; fr.readAsDataURL(f); }); }
+function b64text(s){ return btoa(unescape(encodeURIComponent(s))); }
+var TR = {а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia','’':'',"'":''};
+function slug(s){ return s.toLowerCase().split('').map(function(c){ return TR[c] != null ? TR[c] : c; }).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'urok'; }
+
+// один коміт з кількома змінами: files = [{path, b64}] ; remove = [path]
+function commit(message, files, remove){
+  var ref, base;
+  return gh('/git/ref/heads/' + R.branch).then(function(r){ ref = r.object.sha; return gh('/git/commits/' + ref); })
+  .then(function(c){ base = c.tree.sha;
+    return Promise.all(files.map(function(f){ return gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } }).then(function(b){ return { path: f.path, mode: '100644', type: 'blob', sha: b.sha }; }); }));
+  }).then(function(entries){
+    (remove || []).forEach(function(p){ entries.push({ path: p, mode: '100644', type: 'blob', sha: null }); });
+    return gh('/git/trees', { method: 'POST', body: { base_tree: base, tree: entries } });
+  }).then(function(t){ return gh('/git/commits', { method: 'POST', body: { message: message, tree: t.sha, parents: [ref] } }); })
+  .then(function(c){ return gh('/git/refs/heads/' + R.branch, { method: 'PATCH', body: { sha: c.sha } }); });
+}
+
+function login(){
+  app.innerHTML = '<h1>Вхід для вчителя</h1>' +
+    '<section class="task"><p>Вставте ключ доступу GitHub. Він зберігається лише в цьому браузері.</p>' +
+    '<label class="field">Ключ доступу<input type="password" id="tok" autocomplete="off" placeholder="github_pat_…"></label>' +
+    '<button class="big" id="go">Увійти</button><div id="m" aria-live="polite"></div>' +
+    '<details><summary>Як отримати ключ (один раз)</summary><ol class="steps">' +
+    '<li>GitHub → ваш аватар угорі праворуч → <b>Settings</b>.</li>' +
+    '<li>Унизу меню ліворуч → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>' +
+    '<li>Token name: <code>сайт біології</code>. Expiration: <b>1 рік</b> (або інший строк).</li>' +
+    '<li>Repository access: <b>Only select repositories</b> → виберіть <b>' + E(R.name) + '</b>.</li>' +
+    '<li>Permissions → Repository permissions → <b>Contents</b>: <b>Read and write</b>.</li>' +
+    '<li>Натисніть <b>Generate token</b>, скопіюйте ключ (починається з <code>github_pat_</code>) і вставте сюди.</li>' +
+    '</ol><p class="sub">Нікому не передавайте ключ. На чужих комп’ютерах після роботи натискайте «Вийти».</p></details></section>';
+  document.getElementById('go').onclick = function(){
+    token = document.getElementById('tok').value.trim(); var m = document.getElementById('m');
+    m.className = 'msg info'; m.textContent = 'Перевіряю…';
+    gh('').then(function(r){
+      if (!r.permissions || !r.permissions.push) throw new Error('у ключа немає права запису');
+      try { localStorage.setItem(TK, token); } catch (e) {}
+      main();
+    }).catch(function(e){ m.className = 'msg bad'; m.textContent = 'Не вдалося увійти: ' + e.message + '. Перевірте ключ і доступ до репозиторію ' + R.name + '.'; });
+  };
+}
+
+function main(){
+  app.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>Адмін: уроки</h1><button class="small" id="out">Вийти</button></div>' +
+    '<p class="sub">Після збереження сайт оновлюється за 1–2 хвилини.</p><div id="msg" aria-live="polite"></div>' +
+    '<section class="task"><h2>Додати новий урок</h2><div id="newform"></div></section>' +
+    '<section class="task"><h2>Наявні уроки</h2><div class="tabs2" id="ct"></div><div id="lst">Завантаження…</div></section>';
+  document.getElementById('out').onclick = function(){ try { localStorage.removeItem(TK); } catch (e) {} token = ''; login(); };
+  form(document.getElementById('newform'), null);
+  APP.load().then(function(all){ lessons = all; listRender(); });
+}
+
+function say(cls, html){ var m = document.getElementById('msg'); m.className = 'msg ' + cls; m.innerHTML = html; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+function form(box, l){
+  var v = l || { cls: curCls, num: '', title: '', date: '', hw: '', links: [] };
+  var deck = (v.links || []).filter(function(x){ return /презентац/i.test(x.label); })[0];
+  var existing = l ? [].concat(l.pdf, l.docs, l.pptx, l.sheets) : [];
+  box.innerHTML = '<div class="form">' +
+    '<label class="field">Клас<select data-f="cls"><option>9</option><option>10</option><option>11</option></select></label>' +
+    '<label class="field">Номер уроку<input type="text" data-f="num" placeholder="27"></label>' +
+    '<label class="field t">Дата<input type="text" data-f="date" placeholder="10.12.2026"></label>' +
+    '<label class="field full">Тема уроку<input type="text" data-f="title" placeholder="Тканини"></label>' +
+    '<label class="field full">Домашнє завдання<input type="text" data-f="hw" placeholder="Опрацювати § 7.1 (до 17.12.2026)"></label>' +
+    '<label class="field full">Презентація — PDF<input type="file" data-f="pdf" accept=".pdf,application/pdf"></label>' +
+    '<label class="field full">План уроку та інші файли (.docx, .pptx, .html)<input type="file" data-f="other" multiple accept=".doc,.docx,.odt,.ppt,.pptx,.html,.htm"></label>' +
+    '<label class="field full">Посилання на онлайн-презентацію (необов’язково)<input type="text" data-f="link" placeholder="https://claude.ai/artifact/…"></label>' +
+    (existing.length ? '<div class="full"><p class="pts">Файли уроку (позначте, щоб видалити):</p><ul class="files">' + existing.map(function(f){
+      return '<li><span>' + E(f) + '</span><label><input type="checkbox" data-del="' + E(f) + '"> видалити</label></li>'; }).join('') + '</ul></div>' : '') +
+    '<div class="full btns"><button class="big" data-f="save">' + (l ? 'Зберегти зміни' : 'Додати урок') + '</button>' + (l ? '<button class="small" data-f="cancel">Скасувати</button>' : '') + '</div></div>';
+  var q = function(n){ return box.querySelector('[data-f="' + n + '"]'); };
+  q('cls').value = String(v.cls); q('num').value = v.num || ''; q('date').value = v.date || ''; q('title').value = v.title || ''; q('hw').value = v.hw || '';
+  q('link').value = deck ? deck.url : '';
+  if (l) { q('cls').disabled = true; q('cancel').onclick = function(){ listRender(); }; }
+  q('save').onclick = function(){
+    var title = q('title').value.trim(), num = q('num').value.trim();
+    if (!title) { say('bad', 'Вкажіть тему уроку.'); q('title').focus(); return; }
+    var cls = l ? l.cls : +q('cls').value;
+    var dir = l ? 'uroky/' + l.id : 'uroky/' + cls + '-klas/' + (num ? num.replace(/[^0-9a-zA-Z–-]/g, '') + '-' : '') + slug(title);
+    if (!l && lessons.some(function(x){ return 'uroky/' + x.id === dir; })) dir += '-' + Date.now().toString(36).slice(-4);
+    var info = 'Номер: ' + num + '\nТема: ' + title + '\nДата: ' + q('date').value.trim() + '\nДомашнє: ' + q('hw').value.trim() + '\nПрезентація: ' + q('link').value.trim() + '\n';
+    (l ? l.links : []).filter(function(x){ return !/презентац/i.test(x.label); }).forEach(function(x){ info += x.label + ': ' + x.url + '\n'; });
+    var picked = [].concat(Array.prototype.slice.call(q('pdf').files), Array.prototype.slice.call(q('other').files));
+    var big = picked.filter(function(f){ return f.size > 50 * 1024 * 1024; });
+    if (big.length) { say('bad', 'Файл завеликий (понад 50 МБ): ' + E(big[0].name) + '. Стисніть PDF і спробуйте ще раз.'); return; }
+    var remove = Array.prototype.slice.call(box.querySelectorAll('[data-del]:checked')).map(function(c){ return dir + '/' + c.dataset.del; });
+    q('save').disabled = true; q('save').textContent = 'Зберігаю…'; say('info', 'Завантажую файли…');
+    Promise.all(picked.map(function(f){ return b64file(f).then(function(b){ return { path: dir + '/' + f.name.replace(/[\\/]/g, '_'), b64: b }; }); }))
+    .then(function(files){ files.push({ path: dir + '/info.txt', b64: b64text(info) }); return commit((l ? 'Змінено урок: ' : 'Новий урок: ') + title, files, remove); })
+    .then(function(){
+      say('ok', 'Збережено. Урок з’явиться на сайті за 1–2 хвилини. <a href="https://github.com/' + R.owner + '/' + R.name + '/actions" target="_blank" rel="noopener">Стан оновлення</a>');
+      var fake = { cls: cls, id: dir.replace(/^uroky\//, ''), num: num, title: title, date: q('date').value.trim(), hw: q('hw').value.trim(), pdf: [], docs: [], pptx: [], sheets: [], links: [] };
+      if (l) { lessons = lessons.map(function(x){ return x.id === l.id ? Object.assign({}, l, fake, { pdf: l.pdf, docs: l.docs, pptx: l.pptx, sheets: l.sheets }) : x; }); }
+      else { lessons.push(fake); form(box, null); }
+      curCls = cls; listRender();
+    })
+    .catch(function(e){ q('save').disabled = false; q('save').textContent = l ? 'Зберегти зміни' : 'Додати урок';
+      say('bad', 'Не вдалося зберегти: ' + E(e.message) + (e.status === 401 ? '. Ключ недійсний — натисніть «Вийти» і увійдіть знову.' : '')); });
+  };
+}
+
+function listRender(){
+  var ct = document.getElementById('ct'), lst = document.getElementById('lst');
+  ct.innerHTML = [9, 10, 11].map(function(k){ return '<button aria-pressed="' + (k === curCls) + '" data-k="' + k + '">' + k + ' клас</button>'; }).join('');
+  ct.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ curCls = +b.dataset.k; listRender(); }; });
+  var ls = lessons.filter(function(l){ return l.cls === curCls; });
+  lst.innerHTML = ls.map(function(l, i){
+    return '<div class="admrow">' + APP.numBox(l) + '<div><b>' + E(l.title) + '</b><div class="sub">' + E([l.date, (l.pdf.length ? 'PDF' : ''), (l.docs.length ? 'план' : '')].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="btns"><button class="small" data-e="' + i + '">Змінити</button><button class="small del" data-d="' + i + '">Видалити</button></div></div>';
+  }).join('') || '<p class="sub">Уроків ще немає.</p>';
+  lst.querySelectorAll('[data-e]').forEach(function(b){ b.onclick = function(){ var l = ls[+b.dataset.e]; var row = b.closest('.admrow'); var d = document.createElement('div'); d.className = 'task'; row.after(d); form(d, l); }; });
+  lst.querySelectorAll('[data-d]').forEach(function(b){ b.onclick = function(){
+    var l = ls[+b.dataset.d];
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно видалити?'; return; }
+    b.disabled = true; b.textContent = 'Видаляю…';
+    var paths = [].concat(l.pdf, l.docs, l.pptx, l.sheets, ['info.txt']).map(function(f){ return 'uroky/' + l.id + '/' + f; });
+    gh('/contents/' + encodeURI('uroky/' + l.id) + '?ref=' + R.branch).then(function(items){ return items.map(function(x){ return x.path; }); }).catch(function(){ return paths; })
+    .then(function(all){ return commit('Видалено урок: ' + l.title, [], all); })
+    .then(function(){ lessons = lessons.filter(function(x){ return x.id !== l.id; }); listRender(); say('ok', 'Урок «' + E(l.title) + '» видалено. Сайт оновиться за 1–2 хвилини.'); })
+    .catch(function(e){ b.disabled = false; b.textContent = 'Видалити'; say('bad', 'Не вдалося видалити: ' + E(e.message)); });
+  }; });
+}
+
+token ? gh('').then(function(r){ if (r.permissions && r.permissions.push) main(); else login(); }).catch(login) : login();
+</script>
+</body>
+</html>
