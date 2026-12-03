@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Біологія — уроки ліцею</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<p class="eyebrow">КЗ ЛОР «Львівський ліцей з посиленою військово-фізичною підготовкою імені Героїв Крут»</p>
+<h1>Біологія: уроки, презентації, робочі аркуші</h1>
+<p class="sub">Плани уроків, презентації та інтерактивні робочі аркуші для 9, 10 і 11 класів.</p>
+</header>
+
+<div class="toolbar">
+<div class="tabs" role="group" aria-label="Клас">
+<button class="tab" data-cls="all" aria-pressed="true">Усі класи</button>
+<button class="tab" data-cls="9" aria-pressed="false">9 клас</button>
+<button class="tab" data-cls="10" aria-pressed="false">10 клас</button>
+<button class="tab" data-cls="11" aria-pressed="false">11 клас</button>
+</div>
+<input class="search" id="q" type="search" placeholder="Пошук за темою…" aria-label="Пошук за темою">
+</div>
+
+<div id="list"></div>
+
+<footer>
+<p>Презентації відкриваються, якщо вчитель надав до них доступ. Плани уроків завантажуються у форматі Word (.docx).</p>
+<p><a href="vchytel.html">Для вчителя: як підключити таблицю результатів</a></p>
+</footer>
+</div>
+<script src="data/lessons.js"></script>
+<script>
+(function(){
+  var cls = 'all', q = '';
+  try { var saved = localStorage.getItem('bio-cls'); if (saved) cls = saved; } catch (e) {}
+  var list = document.getElementById('list');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function card(l){
+    var links = [];
+    if (l.sheet) links.push('<a class="btn sheet" href="arkushi/' + esc(l.sheet) + '">Робочий аркуш</a>');
+    if (l.deck) links.push('<a class="btn" href="' + esc(l.deck) + '" target="_blank" rel="noopener">Презентація</a>');
+    if (l.plan) links.push('<a class="btn plan" href="plany/' + esc(l.plan) + '" download>План уроку (.docx)</a>');
+    (l.extra || []).forEach(function(x){ links.push('<a class="btn" href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.label) + '</a>'); });
+    return '<article class="lesson"><div class="meta"><span class="badge b' + l.cls + '">' + l.cls + ' КЛАС</span>' +
+      (l.kind ? '<span class="kind">' + esc(l.kind) + '</span>' : '') + '</div>' +
+      '<h3>' + esc(l.title) + '</h3>' + (l.hw ? '<p class="hw">Домашнє: ' + esc(l.hw) + '</p>' : '') +
+      '<div class="links">' + links.join('') + '</div></article>';
+  }
+  function render(){
+    tabs.forEach(function(t){ t.setAttribute('aria-pressed', String(t.dataset.cls === cls)); });
+    var items = (window.LESSONS || []).filter(function(l){
+      return (cls === 'all' || String(l.cls) === cls) && (!q || l.title.toLowerCase().indexOf(q) >= 0);
+    });
+    var html = '';
+    [9, 10, 11].forEach(function(c){
+      var part = items.filter(function(l){ return l.cls === c; }).reverse();
+      if (!part.length) return;
+      html += '<h2 class="section-title">' + c + ' клас</h2><div class="grid">' + part.map(card).join('') + '</div>';
+    });
+    list.innerHTML = html || '<p class="note">Нічого не знайдено.</p>';
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ cls = t.dataset.cls; try { localStorage.setItem('bio-cls', cls); } catch (e) {} render(); }); });
+  document.getElementById('q').addEventListener('input', function(e){ q = e.target.value.trim().toLowerCase(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

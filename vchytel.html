@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для вчителя — таблиця результатів</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap ws">
+<header class="top">
+<p class="eyebrow"><a href="index.html">усі уроки</a> · для вчителя</p>
+<h1>Як підключити Google-таблицю результатів</h1>
+<p class="sub">Налаштовується один раз (≈ 5 хвилин). Після цього всі робочі аркуші надсилатимуть відповіді в одну таблицю — кожен аркуш на окрему вкладку.</p>
+</header>
+<section class="task">
+<h2>Кроки</h2>
+<ol class="steps">
+<li>Створіть нову Google-таблицю (sheets.google.com), назвіть, наприклад, «Біологія — результати».</li>
+<li>У таблиці відкрийте меню <b>Розширення → Apps Script</b>.</li>
+<li>Видаліть усе у вікні коду і вставте код нижче (кнопка «Копіювати»). Натисніть <b>Зберегти</b>.</li>
+<li>Натисніть <b>Розгорнути → Нове розгортання</b>. Тип — <b>Вебзастосунок</b>. «Виконувати як» — <b>Я</b>. «Хто має доступ» — <b>Усі</b>. Натисніть <b>Розгорнути</b> і дозвольте доступ до вашого акаунта.</li>
+<li>Скопіюйте <b>URL вебзастосунку</b> (закінчується на <code>/exec</code>) і надішліть його в чат Claude — його буде вписано в сайт.</li>
+</ol>
+</section>
+<section class="task">
+<h2>Код для Apps Script</h2>
+<pre id="code">function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var name = String(d.sheet || 'Аркуш').slice(0, 90);
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(['Час', 'Клас', 'Прізвище, ім’я', 'Автобали', 'Макс. авто',
+      'Бали вчителя (з ' + d.manualMax + ')', 'Разом'].concat(d.labels));
+    sh.setFrozenRows(1);
+  }
+  var safe = function (v) {
+    v = String(v == null ? '' : v);
+    return /^[=+\-@]/.test(v) ? "'" + v : v;
+  };
+  sh.appendRow([new Date(), safe(d.klas), safe(d.name), d.auto, d.autoMax, '', '']
+    .concat((d.answers || []).map(safe)));
+  var r = sh.getLastRow();
+  sh.getRange(r, 7).setFormula('=D' + r + '+F' + r);
+  return ContentService.createTextOutput('ok');
+}</pre>
+<button class="big" type="button" id="copy">Копіювати код</button>
+<p id="copied" class="sub" aria-live="polite"></p>
+</section>
+<section class="task">
+<h2>Як перевіряти</h2>
+<p>Тести (відповідність, «правда чи ні») перевіряються автоматично — бали в колонці «Автобали». Таблиці та розгорнуті відповіді видно в окремих колонках; бали за них впишіть у колонку «Бали вчителя» — «Разом» порахується сам.</p>
+<p class="note">Сайт публічний: відповіді до тестів технічно можна знайти в коді сторінки. Для тренувальних аркушів це прийнятно; для контрольних краще використовувати завдання з розгорнутою відповіддю.</p>
+</section>
+</div>
+<script>
+document.getElementById('copy').onclick = function(){
+  var t = document.getElementById('code').textContent, out = document.getElementById('copied');
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ out.textContent = 'Скопійовано.'; }, function(){ out.textContent = 'Виділіть код вручну і скопіюйте.'; });
+};
+</script>
+</body>
+</html>

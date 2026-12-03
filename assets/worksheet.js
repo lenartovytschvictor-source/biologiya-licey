@@ -1,0 +1,113 @@
+// Рушій інтерактивного робочого аркуша. Опис аркуша — у window.WS на сторінці аркуша.
+(function(){
+  var WS = window.WS, root = document.getElementById('ws');
+  var KEY = 'ws-draft-' + WS.id;
+  function el(tag, attrs, html){ var e = document.createElement(tag); for (var k in (attrs||{})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // --- хто виконує ---
+  var who = el('div', { 'class': 'task' });
+  who.innerHTML = '<div class="who"><label class="field">Прізвище, ім’я<input type="text" id="name" autocomplete="name" placeholder="Напр.: Коваленко Олена"></label>' +
+    '<label class="field">Клас<input type="text" id="klas" placeholder="' + WS.cls + '-А"></label></div>';
+  root.appendChild(who);
+
+  var inputs = []; // {get:fn, set:fn, label}
+  WS.tasks.forEach(function(t, ti){
+    var box = el('section', { 'class': 'task' + (t.mil ? ' mil' : '') });
+    box.appendChild(el('h2', null, 'Завдання ' + (ti + 1) + '. ' + esc(t.title)));
+    box.appendChild(el('p', { 'class': 'pts' }, t.pts + ' ' + (t.pts > 4 ? 'балів' : t.pts === 1 ? 'бал' : 'бали') + (t.type === 'match' || t.type === 'tf' ? ' · перевіряється автоматично' : ' · перевіряє вчитель')));
+    if (t.type === 'table') {
+      var tb = '<table class="ttable"><tr>' + t.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+      t.rows.forEach(function(r, ri){
+        tb += '<tr><th>' + esc(r) + '</th>';
+        for (var ci = 1; ci < t.cols.length; ci++) tb += '<td><input type="text" data-t="' + ti + '" data-r="' + ri + '" data-c="' + ci + '" aria-label="' + esc(r + ' — ' + t.cols[ci]) + '"></td>';
+        tb += '</tr>';
+      });
+      box.appendChild(el('div', null, tb + '</table>'));
+      box.querySelectorAll('input').forEach(function(inp){
+        inputs.push({ label: 'З' + (ti + 1) + ': ' + t.rows[+inp.dataset.r] + ' / ' + t.cols[+inp.dataset.c], get: function(){ return inp.value.trim(); }, set: function(v){ inp.value = v || ''; }, node: inp });
+      });
+    }
+    if (t.type === 'match') {
+      var letters = t.right.map(function(_, i){ return 'АБВГДЕЖ'[i]; });
+      box.appendChild(el('ul', { 'class': 'opts' }, t.right.map(function(r, i){ return '<li><b>' + letters[i] + '</b> — ' + esc(r) + '</li>'; }).join('')));
+      t.left.forEach(function(l, li){
+        var row = el('div', { 'class': 'mrow' });
+        row.appendChild(el('span', null, '<b>' + (li + 1) + '</b> — ' + esc(l)));
+        var sel = el('select', { 'aria-label': 'Відповідь для ' + (li + 1) });
+        sel.innerHTML = '<option value="">—</option>' + letters.map(function(L){ return '<option>' + L + '</option>'; }).join('');
+        row.appendChild(sel); box.appendChild(row);
+        inputs.push({ label: 'З' + (ti + 1) + ': ' + (li + 1), get: function(){ return sel.value; }, set: function(v){ sel.value = v || ''; }, node: sel, auto: { task: ti, ok: t.answer[li], w: t.pts / t.left.length } });
+      });
+    }
+    if (t.type === 'tf') {
+      t.items.forEach(function(s, si){
+        var row = el('div', { 'class': 'tf' });
+        row.appendChild(el('span', null, '<b>' + (si + 1) + '.</b> ' + esc(s)));
+        var pair = el('div', { 'class': 'pair', role: 'group', 'aria-label': 'Твердження ' + (si + 1) });
+        var val = '';
+        var bp = el('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': 'правильно' }, '+');
+        var bm = el('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': 'неправильно' }, '–');
+        function setv(v){ val = v; bp.setAttribute('aria-pressed', String(v === '+')); bm.setAttribute('aria-pressed', String(v === '–')); }
+        bp.onclick = function(){ setv('+'); save(); }; bm.onclick = function(){ setv('–'); save(); };
+        pair.appendChild(bp); pair.appendChild(bm); row.appendChild(pair); box.appendChild(row);
+        inputs.push({ label: 'З' + (ti + 1) + ': ' + (si + 1), get: function(){ return val; }, set: function(v){ setv(v || ''); }, node: pair, auto: { task: ti, ok: t.answer[si] ? '+' : '–', w: t.pts / t.items.length } });
+      });
+    }
+    if (t.type === 'text') {
+      if (t.prompt) box.appendChild(el('p', null, esc(t.prompt)));
+      var ta = el('textarea', { 'aria-label': 'Відповідь на завдання ' + (ti + 1), placeholder: 'Ваша відповідь…' });
+      box.appendChild(ta);
+      inputs.push({ label: 'З' + (ti + 1), get: function(){ return ta.value.trim(); }, set: function(v){ ta.value = v || ''; }, node: ta });
+    }
+    root.appendChild(box);
+  });
+
+  // --- надсилання ---
+  var sub = el('div', { 'class': 'submit' });
+  var btn = el('button', { 'class': 'big', type: 'button' }, 'Надіслати відповіді вчителю');
+  var msg = el('div', { 'aria-live': 'polite' });
+  sub.appendChild(btn); sub.appendChild(msg); root.appendChild(sub);
+  var nameI = document.getElementById('name'), klasI = document.getElementById('klas');
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({ n: nameI.value, k: klasI.value, a: inputs.map(function(i){ return i.get(); }) })); } catch (e) {} }
+  try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { nameI.value = d.n || ''; klasI.value = d.k || ''; d.a.forEach(function(v, i){ if (inputs[i]) inputs[i].set(v); }); } } catch (e) {}
+  root.addEventListener('input', save); root.addEventListener('change', save);
+
+  function show(cls, text){ msg.className = 'msg ' + cls; msg.innerHTML = text; }
+  function fmt(x){ return (Math.round(x * 10) / 10).toString().replace('.', ','); }
+
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.missing').forEach(function(n){ n.classList.remove('missing'); });
+    if (!nameI.value.trim() || !klasI.value.trim()) {
+      (nameI.value.trim() ? klasI : nameI).classList.add('missing');
+      show('bad', 'Вкажіть прізвище, ім’я і клас угорі аркуша.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    var empty = inputs.filter(function(i){ return !i.get(); });
+    if (empty.length && !btn.dataset.confirm) {
+      empty.forEach(function(i){ i.node.classList.add('missing'); });
+      btn.dataset.confirm = '1'; btn.textContent = 'Все одно надіслати';
+      show('bad', 'Не заповнено полів: ' + empty.length + '. Перевірте позначені поля або натисніть кнопку ще раз, щоб надіслати як є.'); return;
+    }
+    var auto = 0, autoMax = 0;
+    inputs.forEach(function(i){ if (i.auto) { autoMax += i.auto.w; if (i.get() === i.auto.ok) auto += i.auto.w; } });
+    var manual = WS.tasks.reduce(function(s, t){ return s + (t.type === 'match' || t.type === 'tf' ? 0 : t.pts); }, 0);
+    var payload = { sheet: WS.id, title: WS.title, klas: klasI.value.trim(), name: nameI.value.trim(),
+      auto: Math.round(auto * 10) / 10, autoMax: autoMax, manualMax: manual,
+      labels: inputs.map(function(i){ return i.label; }), answers: inputs.map(function(i){ return i.get(); }) };
+    var result = 'Автоматично перевірено: <b>' + fmt(auto) + ' з ' + fmt(autoMax) + '</b> балів. Решту (' + manual + ' б.) перевірить учитель.';
+    if (!window.SHEET_URL) { show('info', result + '<br>Увага: учитель ще не підключив таблицю — покажіть цей екран учителю.'); return; }
+    btn.disabled = true; btn.textContent = 'Надсилаю…';
+    fetch(window.SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(function(){
+        btn.textContent = 'Надіслано ✓';
+        show('ok', 'Відповіді надіслано вчителю. ' + result);
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        root.querySelectorAll('input,textarea,select,.tf button').forEach(function(n){ n.disabled = true; });
+      })
+      .catch(function(){
+        btn.disabled = false; btn.textContent = 'Спробувати ще раз';
+        show('bad', 'Не вдалося надіслати — перевірте інтернет і спробуйте ще раз. Відповіді збережено на планшеті.');
+      });
+  });
+})();
