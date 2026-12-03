@@ -93,3 +93,10 @@ code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
 pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;white-space:pre}
 ol.steps li{margin:8px 0}
 @media (max-width:600px){.who{grid-template-columns:1fr}.mrow{grid-template-columns:1fr 90px}body{font-size:16px}}
+
+/* режим контролю */
+.ctrlbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-radius:12px;padding:12px 16px;margin-bottom:14px;background:var(--acc-soft);color:var(--text);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ctrlbar.warn{background:var(--bad-soft);color:var(--bad)}
+.ctrlbar .small{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:8px 12px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:40px}
+#ws.gated > section.task, #ws.gated > .submit{display:none}
+.who .big{grid-column:1 / -1}
