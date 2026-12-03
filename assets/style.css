@@ -1,41 +1,73 @@
-:root{--bg:#F5F2EE;--card:#FBF9F6;--line:#DCD5CE;--text:#2E2B33;--muted:#615C66;--head:#17202B;--acc:#2D5A8C;--acc-soft:#E1EAF4;--ok:#2D6B33;--ok-soft:#E3F0E3;--bad:#A8323A;--bad-soft:#F9E1DC;--olive:#4F6B2A;--olive-soft:#E5E8D8;--c9:#2D6B33;--c10:#9A5F08;--c11:#2D5A8C}
-@media (prefers-color-scheme:dark){:root{--bg:#141A22;--card:#1C2430;--line:#2E3A4A;--text:#DDE3EA;--muted:#9AA6B4;--head:#F1F4F7;--acc:#8DB8E8;--acc-soft:#22324A;--ok:#8FD19A;--ok-soft:#1F3324;--bad:#F09A9F;--bad-soft:#3A2226;--olive:#B9CC8A;--olive-soft:#2A3020;--c9:#8FD19A;--c10:#F2C14E;--c11:#8DB8E8}}
+:root{--bg:#F4F1EC;--card:#FCFAF7;--line:#DED7CE;--text:#2E2B33;--muted:#635E68;--head:#17202B;--acc:#2D5A8C;--acc-soft:#E1EAF4;--ok:#2D6B33;--ok-soft:#E3F0E3;--bad:#A8323A;--bad-soft:#F9E1DC;--olive:#4F6B2A;--olive-soft:#E5E8D8;--c9:#2D6B33;--c9s:#E3F0E3;--c10:#8A5A00;--c10s:#FBEFD6;--c11:#2D5A8C;--c11s:#E1EAF4;--shadow:0 1px 2px rgba(23,32,43,.06),0 4px 16px rgba(23,32,43,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#121820;--card:#1B2330;--line:#2E3A4A;--text:#DDE3EA;--muted:#9AA6B4;--head:#F1F4F7;--acc:#8DB8E8;--acc-soft:#22324A;--ok:#8FD19A;--ok-soft:#1F3324;--bad:#F09A9F;--bad-soft:#3A2226;--olive:#B9CC8A;--olive-soft:#2A3020;--c9:#8FD19A;--c9s:#1F3324;--c10:#F2C14E;--c10s:#3A3018;--c11:#8DB8E8;--c11s:#22324A;--shadow:none}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 h1,h2,h3{font-family:Rubik,Inter,system-ui,sans-serif;color:var(--head);line-height:1.2;margin:0}
 a{color:var(--acc)}
-.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+.bar{background:var(--head);color:var(--bg)}
+.bar .in{max-width:1000px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.bar a{color:inherit;text-decoration:none;font-weight:700;font-family:Rubik,Inter,sans-serif;font-size:19px}
+.bar .school{margin-left:auto;font-size:13px;opacity:.75;text-align:right;max-width:420px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 64px}
+.crumbs{font-size:15px;color:var(--muted);margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumbs a{text-decoration:none;font-weight:600}
+.lead{color:var(--muted);margin:6px 0 0}
+/* головна */
+.classes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.ccard{display:flex;flex-direction:column;gap:6px;text-decoration:none;border-radius:20px;padding:22px;border:2px solid transparent;box-shadow:var(--shadow);min-height:170px}
+.ccard .n{font-family:Rubik,sans-serif;font-size:56px;font-weight:700;line-height:1}
+.ccard .t{font-size:20px;font-weight:700}
+.ccard .s{font-size:15px;color:var(--muted);margin-top:auto}
+.k9{background:var(--c9s);color:var(--c9);border-color:var(--c9)}
+.k10{background:var(--c10s);color:var(--c10);border-color:var(--c10)}
+.k11{background:var(--c11s);color:var(--c11);border-color:var(--c11)}
+.recent{margin-top:30px}
+.recent h2{font-size:20px;margin-bottom:10px}
+/* список уроків */
+.list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--text);box-shadow:var(--shadow)}
+.num{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:Rubik,sans-serif;font-weight:700;font-size:22px;text-align:center;line-height:1.05}
+.num.empty{font-size:15px;color:var(--muted);background:var(--bg)}
+.row .tt{font-weight:700;color:var(--head);font-size:17px}
+.row .dd{font-size:14px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.chip.p{background:var(--acc-soft);color:var(--acc)}
+.chip.w{background:var(--ok-soft);color:var(--ok)}
+.go{font-size:22px;color:var(--muted)}
+/* сторінка уроку */
+.lhead{display:flex;gap:16px;align-items:flex-start}
+.lhead .num{width:84px;height:84px;font-size:28px;flex:none}
+.lhead h1{font-size:28px}
+.meta{color:var(--muted);margin-top:6px;font-size:15px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:var(--shadow)}
+.box h2{font-size:19px;margin-bottom:10px}
+.hwbox{background:var(--acc-soft);border-color:transparent}
+.hwbox p{margin:0;font-size:18px;font-weight:600;color:var(--head)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--head);min-height:48px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.sheet{background:var(--ok);border-color:var(--ok);color:var(--bg);font-size:18px;padding:16px 22px}
+.pdf{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.pdf canvas{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;display:block}
+.pdf .ph{aspect-ratio:16/9;border-radius:10px;background:var(--bg);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.teacher{background:transparent;border-style:dashed;box-shadow:none}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.pn a{max-width:48%}
+.note{background:var(--acc-soft);border-radius:12px;padding:12px 16px;font-size:15px}
+footer{margin-top:40px;color:var(--muted);font-size:14px}
+@media (max-width:720px){.classes{grid-template-columns:1fr}.ccard{min-height:0;flex-direction:row;align-items:center;gap:16px}.ccard .s{margin:0 0 0 auto;text-align:right}.row{grid-template-columns:52px 1fr}.num{width:52px;height:52px;font-size:18px}.row .chips,.go{display:none}.bar .school{display:none}.lhead .num{width:64px;height:64px;font-size:22px}.lhead h1{font-size:23px}}
+/* ---------- робочий аркуш ---------- */
+.ws{max-width:860px}
 header.top{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .sub{color:var(--muted);margin:0}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
-.tab[aria-pressed="true"]{background:var(--head);color:var(--bg);border-color:var(--head)}
-.search{flex:1;min-width:200px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;font:inherit;min-height:44px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.lesson .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.badge{font-size:12px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid currentColor}
-.b9{color:var(--c9)}.b10{color:var(--c10)}.b11{color:var(--c11)}
-.kind{font-size:12px;color:var(--muted);font-weight:600}
-.lesson h3{font-size:18px}
-.hw{font-size:14px;color:var(--muted)}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--head);min-height:40px}
-.btn.plan{border-color:var(--acc);color:var(--acc)}
-.btn.sheet{background:var(--ok);border-color:var(--ok);color:var(--bg)}
-.section-title{margin:28px 0 12px;font-size:22px}
-.note{background:var(--acc-soft);border-radius:12px;padding:12px 16px;font-size:15px;color:var(--text)}
-footer{margin-top:40px;color:var(--muted);font-size:14px}
-/* ---------- робочий аркуш ---------- */
-.ws{max-width:860px}
 .who{display:grid;grid-template-columns:1fr 140px;gap:10px}
 .field{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
 input[type=text],textarea,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
 textarea{min-height:110px;resize:vertical}
-input:focus,textarea:focus,select:focus,.tab:focus,.tf button:focus,.btn:focus{outline:3px solid var(--acc);outline-offset:1px}
+input:focus,textarea:focus,select:focus,.tf button:focus,.btn:focus,.row:focus,.ccard:focus{outline:3px solid var(--acc);outline-offset:1px}
 .task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;display:flex;flex-direction:column;gap:12px}
 .task.mil{background:var(--olive-soft);border-color:var(--olive)}
 .task h2{font-size:19px}
@@ -43,7 +75,6 @@ input:focus,textarea:focus,select:focus,.tab:focus,.tf button:focus,.btn:focus{o
 .ttable{width:100%;border-collapse:collapse}
 .ttable th,.ttable td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
 .ttable th{background:var(--bg);font-size:15px}
-.ttable td input{min-height:44px}
 .mrow{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
 .opts{list-style:none;margin:0;padding:12px 14px;background:var(--bg);border-radius:12px;display:flex;flex-direction:column;gap:4px}
 .tf{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}

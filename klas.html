@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Біологія — клас</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="crumbs"><a href="index.html">Усі класи</a><span>›</span><span id="cr"></span></nav>
+<h1 id="h"></h1>
+<div class="list" id="list"></div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+APP.bar();
+var k = parseInt(APP.param('k'), 10) || 9;
+document.getElementById('cr').textContent = k + ' клас';
+document.getElementById('h').textContent = 'Біологія · ' + k + ' клас';
+document.title = 'Біологія — ' + k + ' клас';
+APP.load().then(function(all){
+  var ls = all.filter(function(l){ return l.cls === k; });
+  document.getElementById('list').innerHTML = ls.length ? ls.map(function(l){
+    var ch = [];
+    if (l.pdf.length || l.links.some(function(x){ return /презентац/i.test(x.label); })) ch.push('<span class="chip p">Презентація</span>');
+    if (l.sheets.length) ch.push('<span class="chip w">Робочий аркуш</span>');
+    if (l.hw) ch.push('<span class="chip">ДЗ</span>');
+    return '<a class="row" href="urok.html?id=' + encodeURIComponent(l.id) + '">' + APP.numBox(l) +
+      '<div><div class="tt">' + APP.esc(l.title) + '</div>' + (l.date ? '<div class="dd">' + APP.esc(l.date) + '</div>' : '') + '</div>' +
+      '<div class="chips">' + ch.join('') + '</div></a>';
+  }).join('') : '<p class="note">У цьому класі ще немає уроків.</p>';
+});
+</script>
+</body>
+</html>

@@ -4,71 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Біологія — уроки ліцею</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div class="wrap">
-<header class="top">
-<p class="eyebrow">КЗ ЛОР «Львівський ліцей з посиленою військово-фізичною підготовкою імені Героїв Крут»</p>
-<h1>Біологія: уроки, презентації, робочі аркуші</h1>
-<p class="sub">Плани уроків, презентації та інтерактивні робочі аркуші для 9, 10 і 11 класів.</p>
-</header>
-
-<div class="toolbar">
-<div class="tabs" role="group" aria-label="Клас">
-<button class="tab" data-cls="all" aria-pressed="true">Усі класи</button>
-<button class="tab" data-cls="9" aria-pressed="false">9 клас</button>
-<button class="tab" data-cls="10" aria-pressed="false">10 клас</button>
-<button class="tab" data-cls="11" aria-pressed="false">11 клас</button>
+<h1>Уроки біології</h1>
+<p class="lead">Оберіть свій клас — там усі уроки по порядку: презентації, робочі аркуші, домашні завдання.</p>
+<div class="classes" id="classes">
+<a class="ccard k9" href="klas.html?k=9"><span class="n">9</span><span class="t">клас</span><span class="s" id="c9"></span></a>
+<a class="ccard k10" href="klas.html?k=10"><span class="n">10</span><span class="t">клас</span><span class="s" id="c10"></span></a>
+<a class="ccard k11" href="klas.html?k=11"><span class="n">11</span><span class="t">клас</span><span class="s" id="c11"></span></a>
 </div>
-<input class="search" id="q" type="search" placeholder="Пошук за темою…" aria-label="Пошук за темою">
+<section class="recent"><h2>Останні уроки</h2><div class="list" id="recent"></div></section>
+<footer><a href="vchytel.html">Для вчителя: як підключити таблицю результатів</a></footer>
 </div>
-
-<div id="list"></div>
-
-<footer>
-<p>Презентації відкриваються, якщо вчитель надав до них доступ. Плани уроків завантажуються у форматі Word (.docx).</p>
-<p><a href="vchytel.html">Для вчителя: як підключити таблицю результатів</a></p>
-</footer>
-</div>
-<script src="data/lessons.js"></script>
+<script src="assets/app.js"></script>
 <script>
-(function(){
-  var cls = 'all', q = '';
-  try { var saved = localStorage.getItem('bio-cls'); if (saved) cls = saved; } catch (e) {}
-  var list = document.getElementById('list');
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function card(l){
-    var links = [];
-    if (l.sheet) links.push('<a class="btn sheet" href="arkushi/' + esc(l.sheet) + '">Робочий аркуш</a>');
-    if (l.deck) links.push('<a class="btn" href="' + esc(l.deck) + '" target="_blank" rel="noopener">Презентація</a>');
-    if (l.plan) links.push('<a class="btn plan" href="plany/' + esc(l.plan) + '" download>План уроку (.docx)</a>');
-    (l.extra || []).forEach(function(x){ links.push('<a class="btn" href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.label) + '</a>'); });
-    return '<article class="lesson"><div class="meta"><span class="badge b' + l.cls + '">' + l.cls + ' КЛАС</span>' +
-      (l.kind ? '<span class="kind">' + esc(l.kind) + '</span>' : '') + '</div>' +
-      '<h3>' + esc(l.title) + '</h3>' + (l.hw ? '<p class="hw">Домашнє: ' + esc(l.hw) + '</p>' : '') +
-      '<div class="links">' + links.join('') + '</div></article>';
-  }
-  function render(){
-    tabs.forEach(function(t){ t.setAttribute('aria-pressed', String(t.dataset.cls === cls)); });
-    var items = (window.LESSONS || []).filter(function(l){
-      return (cls === 'all' || String(l.cls) === cls) && (!q || l.title.toLowerCase().indexOf(q) >= 0);
-    });
-    var html = '';
-    [9, 10, 11].forEach(function(c){
-      var part = items.filter(function(l){ return l.cls === c; }).reverse();
-      if (!part.length) return;
-      html += '<h2 class="section-title">' + c + ' клас</h2><div class="grid">' + part.map(card).join('') + '</div>';
-    });
-    list.innerHTML = html || '<p class="note">Нічого не знайдено.</p>';
-  }
-  tabs.forEach(function(t){ t.addEventListener('click', function(){ cls = t.dataset.cls; try { localStorage.setItem('bio-cls', cls); } catch (e) {} render(); }); });
-  document.getElementById('q').addEventListener('input', function(e){ q = e.target.value.trim().toLowerCase(); render(); });
-  render();
-})();
+APP.bar();
+APP.load().then(function(all){
+  [9,10,11].forEach(function(k){
+    var n = all.filter(function(l){ return l.cls === k; }).length;
+    document.getElementById('c' + k).textContent = n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'урок' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'уроки' : 'уроків');
+  });
+  var last = [9,10,11].map(function(k){ var c = all.filter(function(l){ return l.cls === k; }); return c[c.length - 1]; }).filter(Boolean);
+  document.getElementById('recent').innerHTML = last.map(function(l){
+    return '<a class="row" href="urok.html?id=' + encodeURIComponent(l.id) + '">' + APP.numBox(l) +
+      '<div><div class="tt">' + APP.esc(l.title) + '</div><div class="dd">' + l.cls + ' клас' + (l.date ? ' · ' + APP.esc(l.date) : '') + '</div></div><span class="go">›</span></a>';
+  }).join('');
+}).catch(function(){ document.getElementById('recent').innerHTML = '<p class="note">Не вдалося завантажити список уроків. Оновіть сторінку.</p>'; });
 </script>
 </body>
 </html>

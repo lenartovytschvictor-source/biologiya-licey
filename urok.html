@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Біологія — урок</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap" id="page"><p class="note">Завантаження…</p></div>
+<script src="assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+APP.bar();
+var id = APP.param('id'), E = APP.esc;
+APP.load().then(function(all){
+  var i = -1; all.forEach(function(l, j){ if (l.id === id) i = j; });
+  var page = document.getElementById('page');
+  if (i < 0) { page.innerHTML = '<p class="note">Урок не знайдено. <a href="index.html">На головну</a></p>'; return; }
+  var l = all[i]; document.title = l.title + ' — біологія ' + l.cls + ' клас';
+  var h = '<nav class="crumbs"><a href="index.html">Усі класи</a><span>›</span><a href="klas.html?k=' + l.cls + '">' + l.cls + ' клас</a></nav>';
+  h += '<div class="lhead">' + APP.numBox(l) + '<div><h1>' + E(l.title) + '</h1><div class="meta">' + l.cls + ' клас' + (l.num ? ' · урок ' + E(l.num) : '') + (l.date ? ' · ' + E(l.date) : '') + '</div></div></div>';
+  if (l.hw) h += '<section class="box hwbox"><h2>Домашнє завдання</h2><p>' + E(l.hw) + '</p></section>';
+  if (l.sheets.length) h += '<section class="box"><h2>Робочий аркуш</h2><div class="btns">' + l.sheets.map(function(f, n){
+    return '<a class="btn sheet" href="' + APP.fileUrl(l.id, f) + '">Відкрити робочий аркуш' + (l.sheets.length > 1 ? ' ' + (n + 1) : '') + '</a>'; }).join('') + '</div></section>';
+  var deckLinks = l.links.filter(function(x){ return /презентац/i.test(x.label); });
+  var other = l.links.filter(function(x){ return !/презентац/i.test(x.label); });
+  if (l.pdf.length || deckLinks.length) {
+    h += '<section class="box"><h2>Презентація</h2><div class="btns">';
+    l.pdf.forEach(function(f){ h += '<a class="btn main" href="' + APP.fileUrl(l.id, f) + '" target="_blank" rel="noopener">Відкрити PDF на весь екран</a>'; });
+    if (!l.pdf.length) deckLinks.forEach(function(x){ h += '<a class="btn main" href="' + E(x.url) + '" target="_blank" rel="noopener">Відкрити презентацію</a>'; });
+    h += '</div>' + (l.pdf.length ? '<div class="pdf" id="pdf"></div>' : '') + '</section>';
+  }
+  var t = [];
+  l.docs.forEach(function(f){ t.push('<a class="btn" href="' + APP.fileUrl(l.id, f) + '" download>' + E(f.replace(/\.[^.]+$/, '')) + ' (.docx)</a>'); });
+  l.pptx.forEach(function(f){ t.push('<a class="btn" href="' + APP.fileUrl(l.id, f) + '" download>' + E(f.replace(/\.[^.]+$/, '')) + ' (PowerPoint)</a>'); });
+  if (l.pdf.length) deckLinks.forEach(function(x){ t.push('<a class="btn" href="' + E(x.url) + '" target="_blank" rel="noopener">' + E(x.label) + ' (онлайн)</a>'); });
+  other.forEach(function(x){ t.push('<a class="btn" href="' + E(x.url) + '" target="_blank" rel="noopener">' + E(x.label) + '</a>'); });
+  if (t.length) h += '<section class="box teacher"><h2>Для вчителя</h2><div class="btns">' + t.join('') + '</div></section>';
+  var prev = all[i - 1] && all[i - 1].cls === l.cls ? all[i - 1] : null, next = all[i + 1] && all[i + 1].cls === l.cls ? all[i + 1] : null;
+  h += '<div class="pn">' + (prev ? '<a class="btn" href="urok.html?id=' + encodeURIComponent(prev.id) + '">‹ ' + E(prev.title) + '</a>' : '<span></span>') +
+    (next ? '<a class="btn" href="urok.html?id=' + encodeURIComponent(next.id) + '">' + E(next.title) + ' ›</a>' : '') + '</div>';
+  page.innerHTML = h;
+  if (l.pdf.length) showPdf(APP.fileUrl(l.id, l.pdf[0]));
+});
+
+function showPdf(url){
+  var box = document.getElementById('pdf');
+  if (!window.pdfjsLib) { box.innerHTML = '<p class="note">Перегляд недоступний — натисніть «Відкрити PDF на весь екран».</p>'; return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.getDocument(url).promise.then(function(doc){
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { io.unobserve(e.target); render(doc, e.target); } }); }, { rootMargin: '600px' }) : null;
+    for (var p = 1; p <= doc.numPages; p++) {
+      var ph = document.createElement('div'); ph.className = 'ph'; ph.dataset.p = p; ph.textContent = 'Слайд ' + p;
+      box.appendChild(ph); if (io) io.observe(ph); else render(doc, ph);
+    }
+  }).catch(function(){ box.innerHTML = '<p class="note">Не вдалося показати PDF тут — натисніть «Відкрити PDF на весь екран».</p>'; });
+}
+function render(doc, ph){
+  doc.getPage(+ph.dataset.p).then(function(pg){
+    var w = ph.clientWidth || 900, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: w * dpr / v1.width });
+    var c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    c.setAttribute('aria-label', 'Слайд ' + ph.dataset.p);
+    pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function(){ ph.replaceWith(c); });
+  });
+}
+</script>
+</body>
+</html>

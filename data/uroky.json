@@ -1,0 +1,597 @@
+[
+ {
+  "cls": 9,
+  "id": "9-klas/01-henetychna-informatsiia",
+  "num": "",
+  "title": "Генетична (спадкова) інформація. Геном і хромосоми",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/1qCRngTAeCsbUoVhcKpdx2"
+   },
+   {
+    "label": "План (документ)",
+    "url": "https://claude.ai/artifact/269UcvDKyTWC1KYb77QY8Q"
+   }
+  ],
+  "sort": [
+   1,
+   "01-henetychna-informatsiia"
+  ]
+ },
+ {
+  "cls": 9,
+  "id": "9-klas/02-kariotyp",
+  "num": "",
+  "title": "Каріотип",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/S4X95rbkBm4LA8g8e2DCWY"
+   }
+  ],
+  "sort": [
+   2,
+   "02-kariotyp"
+  ]
+ },
+ {
+  "cls": 9,
+  "id": "9-klas/03-kontrolna-informatsiini-molekuly",
+  "num": "",
+  "title": "Контрольна робота: інформаційні молекули, генетична інформація",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [],
+  "sort": [
+   3,
+   "03-kontrolna-informatsiini-molekuly"
+  ]
+ },
+ {
+  "cls": 9,
+  "id": "9-klas/04-klityna-poverkhnevyi-aparat",
+  "num": "",
+  "title": "Клітина: поверхневий апарат і цитоплазма",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/UeaJQxCnMza6TAysuZxrfi"
+   }
+  ],
+  "sort": [
+   4,
+   "04-klityna-poverkhnevyi-aparat"
+  ]
+ },
+ {
+  "cls": 9,
+  "id": "9-klas/05-orhanely-yadro",
+  "num": "",
+  "title": "Функціональна організація клітин. Ядро клітини",
+  "date": "",
+  "hw": "Опрацювати § 5.4, 5.5, 5.6",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/1pf85k7PiofcTts5iUVYGf"
+   }
+  ],
+  "sort": [
+   5,
+   "05-orhanely-yadro"
+  ]
+ },
+ {
+  "cls": 9,
+  "id": "9-klas/06-orhanizm",
+  "num": "25–26",
+  "title": "Організм. Одноклітинні і багатоклітинні організми",
+  "date": "03.12.2026",
+  "hw": "Опрацювати § 6.1 і § 6.2–6.3 (до 10.12.2026)",
+  "pdf": [
+   "Презентація.pdf"
+  ],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [
+   "arkush.html"
+  ],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/NJNeZydbXCu19KdUPa1LSc"
+   }
+  ],
+  "sort": [
+   25,
+   "06-orhanizm"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/01-bilky-nukleinovi-kysloty",
+  "num": "",
+  "title": "Білки і нуклеїнові кислоти",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/NQhgr2Gz18LuSDggWy9fV6"
+   }
+  ],
+  "sort": [
+   1,
+   "01-bilky-nukleinovi-kysloty"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/02-vuhlevody-lipidy",
+  "num": "",
+  "title": "Вуглеводи і ліпіди",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/F7BvFokQq2yP1VUyi8pJUG"
+   }
+  ],
+  "sort": [
+   2,
+   "02-vuhlevody-lipidy"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/03-struktury-klityny-metabolizm",
+  "num": "",
+  "title": "Структури клітини і метаболізм",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/ECkk2zLNHKCsZ9wxLjwZJ3"
+   }
+  ],
+  "sort": [
+   3,
+   "03-struktury-klityny-metabolizm"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/04-avtotrofy-heterotrofy",
+  "num": "",
+  "title": "Обмін речовин: автотрофи і гетеротрофи. Фотосинтез",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/JdeHwPjZDKBPio1qBQG7h3"
+   }
+  ],
+  "sort": [
+   4,
+   "04-avtotrofy-heterotrofy"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/05-enerhetychne-zabezpechennia",
+  "num": "",
+  "title": "Енергетичне забезпечення процесів метаболізму",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/4yHbXFxnTMpgcMpuFV8bKG"
+   }
+  ],
+  "sort": [
+   5,
+   "05-enerhetychne-zabezpechennia"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/06-praktychna-1",
+  "num": "",
+  "title": "Практична робота № 1. Обмін речовин у клітині (2 варіанти)",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [],
+  "sort": [
+   6,
+   "06-praktychna-1"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/07-fermenty-vitaminy",
+  "num": "",
+  "title": "Ферменти. Вітаміни. Обмін речовин",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/7UkibiXken37e6Ro9KjrCX"
+   }
+  ],
+  "sort": [
+   7,
+   "07-fermenty-vitaminy"
+  ]
+ },
+ {
+  "cls": 10,
+  "id": "10-klas/08-ratsionalne-kharchuvannia",
+  "num": "26",
+  "title": "Раціональне харчування — основа нормального обміну речовин. Значення якості питної води",
+  "date": "02.12.2026",
+  "hw": "Опрацювати § 30–31; скласти меню на один день (до 07.12.2026)",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/6kmsbKd6gMTHherA5si6dN"
+   }
+  ],
+  "sort": [
+   26,
+   "08-ratsionalne-kharchuvannia"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/01-praktychna-1-adaptatsii",
+  "num": "",
+  "title": "Практична робота № 1. Адаптації",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [],
+  "sort": [
+   1,
+   "01-praktychna-1-adaptatsii"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/02-parazyt-i-khaziain",
+  "num": "",
+  "title": "Паразит і хазяїн",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/UfmQRMAN6d4MYfztrm6vB6"
+   }
+  ],
+  "sort": [
+   2,
+   "02-parazyt-i-khaziain"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/03-biolohichni-rytmy",
+  "num": "",
+  "title": "Адаптивні біологічні ритми",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/RNgxiNS4gdR7bbfEwwjkby"
+   }
+  ],
+  "sort": [
+   3,
+   "03-biolohichni-rytmy"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/04-zdorovyi-sposib-zhyttia",
+  "num": "",
+  "title": "Здоровий спосіб життя",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/YChiYnH2LqS1WYidLdJmrF"
+   }
+  ],
+  "sort": [
+   4,
+   "04-zdorovyi-sposib-zhyttia"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/05-bezpeka-stateva-kultura",
+  "num": "",
+  "title": "Безпека і статева культура",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/SKJwWNt3MeX3jCZjBRZNdo"
+   }
+  ],
+  "sort": [
+   5,
+   "05-bezpeka-stateva-kultura"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/06-alkohol-kurinnia-narkotyky",
+  "num": "",
+  "title": "Алкоголь, куріння, наркотики",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/XyN7oRq5b6gV8UtEAq5qvP"
+   }
+  ],
+  "sort": [
+   6,
+   "06-alkohol-kurinnia-narkotyky"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/07-proiekt",
+  "num": "",
+  "title": "Навчальний проєкт «Особиста програма зміцнення здоров’я»",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [],
+  "sort": [
+   7,
+   "07-proiekt"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/08-zakhyst-proiektu",
+  "num": "",
+  "title": "Захист проєкту «Особиста програма зміцнення здоров’я»",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [],
+  "sort": [
+   8,
+   "08-zakhyst-proiektu"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/12-probnyi-nmt",
+  "num": "",
+  "title": "Пробний НМТ з біології (ускладнений варіант)",
+  "date": "",
+  "hw": "",
+  "pdf": [],
+  "docs": [],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Тест (документ)",
+    "url": "https://claude.ai/artifact/JcGS4PKqgd3vVvotTQgMpF"
+   }
+  ],
+  "sort": [
+   12,
+   "12-probnyi-nmt"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/09-imunna-systema",
+  "num": "24",
+  "title": "Імунна система людини",
+  "date": "",
+  "hw": "Опрацювати § 27",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/482FZ4cWxuKWn6gnZH3W3Y"
+   }
+  ],
+  "sort": [
+   24,
+   "09-imunna-systema"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/10-porushennia-obminu",
+  "num": "25",
+  "title": "Порушення обміну речовин, пов’язані з нестачею чи надлишком хімічних елементів",
+  "date": "30.11.2026",
+  "hw": "Опрацювати § 29; навести приклади порушень (до 02.12.2026)",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/JyXcsvRrHMFdxUN5AvKSrd"
+   }
+  ],
+  "sort": [
+   25,
+   "10-porushennia-obminu"
+  ]
+ },
+ {
+  "cls": 11,
+  "id": "11-klas/11-imunokorektsiia",
+  "num": "25",
+  "title": "Імунокорекція. Імунотерапія",
+  "date": "",
+  "hw": "Опрацювати § 28, с. 106 — виконати завдання",
+  "pdf": [],
+  "docs": [
+   "План уроку.docx"
+  ],
+  "pptx": [],
+  "sheets": [],
+  "links": [
+   {
+    "label": "Презентація",
+    "url": "https://claude.ai/artifact/HwUmQd3CUfvrrNuN8o6QQ3"
+   }
+  ],
+  "sort": [
+   25,
+   "11-imunokorektsiia"
+  ]
+ }
+]
