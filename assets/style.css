@@ -100,3 +100,13 @@ ol.steps li{margin:8px 0}
 .ctrlbar .small{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:8px 12px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:40px}
 #ws.gated > section.task, #ws.gated > .submit{display:none}
 .who .big{grid-column:1 / -1}
+
+/* картка з полями */
+textarea.short{min-height:64px}
+.task .field > span{font-weight:600;font-size:15px}
+.ticket{background:var(--card);border:2px solid var(--olive);border-radius:16px;padding:18px;margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.ticket .tnum{font:700 26px/1.1 Rubik,Inter,sans-serif;color:var(--olive)}
+.ticket .tscen{font-style:italic;color:var(--muted)}
+.ticket p{margin:0}
+.ticket ol{margin:4px 0 0 22px;display:flex;flex-direction:column;gap:4px}
+.ticket .grp{color:var(--muted);font-size:14px}
