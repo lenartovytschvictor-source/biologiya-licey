@@ -33,7 +33,8 @@ var APP = (function(){
   function bar(active){
     var here = active || (location.pathname.split('/').pop() === 'rozdil.html' ? param('r') : '');
     var links = '<a href="index.html"' + (here === 'home' ? ' aria-current="page"' : '') + '>Головна</a>' +
-      SEC.map(function(s){ return '<a href="rozdil.html?r=' + s.id + '"' + (here === s.id ? ' aria-current="page"' : '') + '>' + s.t + '</a>'; }).join('');
+      SEC.map(function(s){ return '<a href="rozdil.html?r=' + s.id + '"' + (here === s.id ? ' aria-current="page"' : '') + '>' + s.t + '</a>'; }).join('') +
+      '<a href="https://vlenartovych.blogspot.com/" target="_blank" rel="noopener">Блог учителя ↗</a>';
     document.body.insertAdjacentHTML('afterbegin',
       '<header class="bar"><div class="in"><a class="logo" href="index.html"><span class="lg">🧬</span>Біологія<span class="lg2">простір</span></a>' +
       '<span class="school">КЗ ЛОР «Львівський ліцей з посиленою військово-фізичною підготовкою імені Героїв Крут»</span></div>' +

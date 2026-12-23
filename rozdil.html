@@ -27,7 +27,7 @@ document.getElementById('cr').textContent = S.t;
 document.getElementById('h').innerHTML = '<span aria-hidden="true">' + S.ic + '</span> ' + E(S.t);
 document.getElementById('d').textContent = S.d;
 document.title = S.t + ' — біологія';
-var cls = 0, items = [];
+var cls = [9, 10, 11].indexOf(parseInt(APP.param('k'), 10)) >= 0 ? parseInt(APP.param('k'), 10) : 0, items = [];
 function draw(){
   var q = document.getElementById('q').value.trim().toLowerCase();
   var it = items.filter(function(x){ return (!cls || x.cls === cls || !x.cls) && (!q || (x.title + ' ' + (x.desc || '')).toLowerCase().indexOf(q) >= 0); });
