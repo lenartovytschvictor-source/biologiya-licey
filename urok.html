@@ -12,15 +12,15 @@
 <script src="assets/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-APP.bar();
+APP.bar(); APP.foot();
 var id = APP.param('id'), E = APP.esc;
 APP.load().then(function(all){
   var i = -1; all.forEach(function(l, j){ if (l.id === id) i = j; });
   var page = document.getElementById('page');
   if (i < 0) { page.innerHTML = '<p class="note">Урок не знайдено. <a href="index.html">На головну</a></p>'; return; }
   var l = all[i]; document.title = l.title + ' — біологія ' + l.cls + ' клас';
-  var h = '<nav class="crumbs"><a href="index.html">Усі класи</a><span>›</span><a href="klas.html?k=' + l.cls + '">' + l.cls + ' клас</a></nav>';
-  h += '<div class="lhead">' + APP.numBox(l) + '<div><h1>' + E(l.title) + '</h1><div class="meta">' + l.cls + ' клас' + (l.num ? ' · урок ' + E(l.num) : '') + (l.date ? ' · ' + E(l.date) : '') + '</div></div></div>';
+  var h = '<nav class="crumbs"><a href="index.html">Головна</a><span>›</span><a href="klas.html?k=' + l.cls + '">' + l.cls + ' клас</a></nav>';
+  h += '<div class="lhead">' + APP.numBox(l) + '<div><h1>' + E(l.title) + '</h1><div class="meta">' + l.cls + ' клас' + (l.num ? ' · урок ' + E(l.num) : '') + (l.date ? ' · ' + E(l.date) : '') + (l.part ? ' · ' + E(l.part) : '') + '</div></div></div>';
   if (l.hw) h += '<section class="box hwbox"><h2>Домашнє завдання</h2><p>' + E(l.hw) + '</p></section>';
   if (l.sheets.length) h += '<section class="box"><h2>Робочий аркуш</h2><div class="btns">' + l.sheets.map(function(f, n){
     return '<a class="btn sheet" href="' + APP.fileUrl(l.id, f) + '">Відкрити робочий аркуш' + (l.sheets.length > 1 ? ' ' + (n + 1) : '') + '</a>'; }).join('') + '</div>' + (l.control ? '<p class="sub">Режим контролю: робота починається кнопкою, вихід зі сторінки бачить учитель.</p>' : '') + '</section>';
@@ -33,11 +33,11 @@ APP.load().then(function(all){
     h += '</div>' + (l.pdf.length ? '<div class="pdf" id="pdf"></div>' : '') + '</section>';
   }
   var t = [];
-  l.docs.forEach(function(f){ t.push('<a class="btn" href="' + APP.fileUrl(l.id, f) + '" download>' + E(f.replace(/\.[^.]+$/, '')) + ' (.docx)</a>'); });
+  l.docs.forEach(function(f){ t.push('<a class="btn main" href="' + APP.officeView(APP.fileUrl(l.id, f)) + '" target="_blank" rel="noopener">Переглянути: ' + E(APP.clean(f)) + '</a><a class="btn" href="' + APP.fileUrl(l.id, f) + '" download>Завантажити (.' + APP.ext(f) + ')</a>'); });
   l.pptx.forEach(function(f){ t.push('<a class="btn" href="' + APP.fileUrl(l.id, f) + '" download>' + E(f.replace(/\.[^.]+$/, '')) + ' (PowerPoint)</a>'); });
   if (l.pdf.length) deckLinks.forEach(function(x){ t.push('<a class="btn" href="' + E(x.url) + '" target="_blank" rel="noopener">' + E(x.label) + ' (онлайн)</a>'); });
   other.forEach(function(x){ t.push('<a class="btn" href="' + E(x.url) + '" target="_blank" rel="noopener">' + E(x.label) + '</a>'); });
-  if (t.length) h += '<section class="box teacher"><h2>Для вчителя</h2><div class="btns">' + t.join('') + '</div></section>';
+  if (t.length) h += '<section class="box teacher"><h2>Плани та файли до уроку</h2><div class="btns">' + t.join('') + '</div></section>';
   var prev = all[i - 1] && all[i - 1].cls === l.cls ? all[i - 1] : null, next = all[i + 1] && all[i + 1].cls === l.cls ? all[i + 1] : null;
   h += '<div class="pn">' + (prev ? '<a class="btn" href="urok.html?id=' + encodeURIComponent(prev.id) + '">‹ ' + E(prev.title) + '</a>' : '<span></span>') +
     (next ? '<a class="btn" href="urok.html?id=' + encodeURIComponent(next.id) + '">' + E(next.title) + ' ›</a>' : '') + '</div>';

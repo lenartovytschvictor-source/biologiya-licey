@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Біологія — розділ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="crumbs"><a href="index.html">Головна</a><span>›</span><span id="cr"></span></nav>
+<h1 id="h"></h1>
+<p class="lead" id="d"></p>
+<div class="filters">
+<div class="tabs" id="tabs" role="group" aria-label="Клас"></div>
+<input type="search" id="q" placeholder="Пошук у розділі…" aria-label="Пошук у розділі">
+</div>
+<div id="out"><p class="note">Завантаження…</p></div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+APP.bar(); APP.foot();
+var E = APP.esc, r = APP.param('r') || 'prezentatsii';
+var S = APP.SEC.filter(function(s){ return s.id === r; })[0] || APP.SEC[0];
+document.getElementById('cr').textContent = S.t;
+document.getElementById('h').innerHTML = '<span aria-hidden="true">' + S.ic + '</span> ' + E(S.t);
+document.getElementById('d').textContent = S.d;
+document.title = S.t + ' — біологія';
+var cls = 0, items = [];
+function draw(){
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  var it = items.filter(function(x){ return (!cls || x.cls === cls || !x.cls) && (!q || (x.title + ' ' + (x.desc || '')).toLowerCase().indexOf(q) >= 0); });
+  if (!it.length) { document.getElementById('out').innerHTML = '<p class="note">' + (items.length ? 'Нічого не знайдено.' : 'У цьому розділі ще немає матеріалів.') + '</p>'; return; }
+  var groups = {}, order = [];
+  it.forEach(function(x){ var g = x.group || (x.cls ? x.cls + ' клас' : 'Для всіх класів'); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(x); });
+  order.sort(function(a, b){ var ia = parseInt(a, 10) || (a === 'Для всіх класів' ? 99 : 199), ib = parseInt(b, 10) || (b === 'Для всіх класів' ? 99 : 199); return ia - ib; });
+  document.getElementById('out').innerHTML = order.map(function(g){
+    return '<h2 class="sh">' + E(g) + '</h2><div class="cards">' + groups[g].map(function(x){
+      var meta = [x.cls ? x.cls + ' клас' : '', x.num ? 'урок ' + x.num : '', x.tag || ''].filter(Boolean).join(' · ');
+      return '<article class="mcard' + (x.cls ? ' b' + x.cls : '') + '"' + (x.mat ? ' id="m-' + E(x.mat.id) + '"' : '') + '><div class="mt">' + E(x.title) + '</div>' +
+        (meta ? '<div class="dd">' + E(meta) + '</div>' : '') + (x.desc ? '<p class="ds">' + E(x.desc) + '</p>' : '') + '<div class="btns">' + x.btns + '</div></article>';
+    }).join('') + '</div>';
+  }).join('');
+  if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { t.classList.add('hl'); t.scrollIntoView({ block: 'center' }); } }
+}
+APP.loadAll().then(function(D){
+  items = APP.collect(r, D).sort(function(a, b){ return (a.sort[0] - b.sort[0]) || (a.sort[1] - b.sort[1]); });
+  var tabs = document.getElementById('tabs');
+  tabs.innerHTML = [0, 9, 10, 11].map(function(k){ return '<button data-k="' + k + '" aria-pressed="' + (k === cls) + '">' + (k ? k + ' клас' : 'Усі') + '</button>'; }).join('');
+  tabs.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ cls = +b.dataset.k; tabs.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); draw(); }; });
+  document.getElementById('q').addEventListener('input', draw);
+  draw();
+}).catch(function(){ document.getElementById('out').innerHTML = '<p class="note">Не вдалося завантажити дані. Оновіть сторінку.</p>'; });
+</script>
+</body>
+</html>

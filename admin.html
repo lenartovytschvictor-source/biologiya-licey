@@ -37,7 +37,7 @@ APP.bar();
 var R = window.REPO, API = 'https://api.github.com/repos/' + R.owner + '/' + R.name, E = APP.esc;
 var TK = 'bio-admin-token', token = '';
 try { token = localStorage.getItem(TK) || ''; } catch (e) {}
-var app = document.getElementById('app'), lessons = [], curCls = 9;
+var app = document.getElementById('app'), lessons = [], mats = [], curCls = 9, curSec = 'planuvannia';
 
 function gh(path, opt){
   opt = opt || {};
@@ -64,7 +64,8 @@ function unmangle(p){
 function unb64(s){ var bin = atob(String(s).replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder('utf-8').decode(u); }
 
 // Список уроків (data/uroky.json) з файлів репозиторію — те саме, що scripts/build.py
-var KEYS = { 'номер': 'num', 'тема': 'title', 'дата': 'date', 'домашнє': 'hw', 'домашнє завдання': 'hw', 'контроль': 'control' };
+var KEYS = { 'номер': 'num', 'тема': 'title', 'дата': 'date', 'домашнє': 'hw', 'домашнє завдання': 'hw', 'контроль': 'control', 'розділ': 'part',
+  'назва': 'title', 'клас': 'cls', 'опис': 'desc', 'додано': 'added' };
 function readInfo(txt){
   var d = { links: [] };
   String(txt || '').replace(/^﻿/, '').split(/\r?\n/).forEach(function(line){
@@ -89,9 +90,24 @@ function buildIndex(paths, infos){
     var key = firstInt(num) != null ? firstInt(num) : (firstInt(d.ldir) || 0);
     return { cls: firstInt(d.cdir), id: id, num: num, title: title, date: info.date || '', hw: info.hw || '',
       pdf: ext(/\.pdf$/i), docs: ext(/\.(docx|doc|odt)$/i), pptx: ext(/\.(pptx|ppt)$/i), sheets: ext(/\.(html|htm)$/i),
-      control: /^(так|yes|1|true|\+)/i.test(info.control || ''), links: info.links, sort: [key, d.ldir] };
+      control: /^(так|yes|1|true|\+)/i.test(info.control || ''), part: info.part || '', links: info.links, sort: [key, d.ldir] };
   });
   out.sort(function(a, b){ return a.cls - b.cls || a.sort[0] - b.sort[0] || cmp(a.sort[1], b.sort[1]); });
+  return out;
+}
+
+// Окремі матеріали розділів: materialy/<розділ>/<папка>/файли + info.txt (Назва, Клас, Опис, Додано)
+function buildMats(paths, infos){
+  var dirs = {};
+  paths.forEach(function(p){ var m = /^materialy\/([^\/]+)\/([^\/]+)\/([^\/]+)$/.exec(p); if (!m || m[3].charAt(0) === '.') return;
+    var id = m[1] + '/' + m[2]; (dirs[id] = dirs[id] || { sec: m[1], dir: m[2], files: [] }); if (m[3] !== 'info.txt') dirs[id].files.push(m[3]); });
+  var out = Object.keys(dirs).map(function(id){
+    var d = dirs[id], info = readInfo(infos['materialy/' + id + '/info.txt']);
+    var c = firstInt(info.cls); if (c == null) c = firstInt(d.dir); if ([9, 10, 11].indexOf(c) < 0) c = 0;
+    return { sec: d.sec, id: id, base: 'materialy/' + id, cls: c, title: info.title || d.dir.replace(/^\d+[\s._-]*/, '').replace(/[-_]/g, ' '),
+      desc: info.desc || '', added: info.added || '', files: d.files.sort(cmp), sort: (function(m){ return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; })(/(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(info.added || '')) };
+  }).filter(function(m){ return m.files.length; });
+  out.sort(function(a, b){ return cmp(a.sec, b.sec) || a.cls - b.cls || a.sort - b.sort; });
   return out;
 }
 
@@ -116,13 +132,13 @@ function commit(message, files, remove, removeDir){
     // вміст info.txt для списку уроків
     var infos = {}, fresh = {};
     files.forEach(function(f){ if (/\/info\.txt$/.test(f.path)) fresh[f.path] = unb64(f.b64); });
-    var need = Object.keys(final).filter(function(p){ return /^uroky\/[^\/]+\/[^\/]+\/info\.txt$/.test(p); });
+    var need = Object.keys(final).filter(function(p){ return /^(uroky|materialy)\/[^\/]+\/[^\/]+\/info\.txt$/.test(p); });
     return Promise.all(need.map(function(p){
       if (fresh[p] != null) { infos[p] = fresh[p]; return null; }
       return gh('/git/blobs/' + final[p]).then(function(b){ infos[p] = unb64(b.content); });
     })).then(function(){
-      index = buildIndex(Object.keys(final), infos);
-      var all = files.concat([{ path: 'data/uroky.json', b64: b64text(JSON.stringify(index, null, 1)) }]);
+      index = buildIndex(Object.keys(final), infos); mats = buildMats(Object.keys(final), infos);
+      var all = files.concat([{ path: 'data/uroky.json', b64: b64text(JSON.stringify(index, null, 1)) }, { path: 'data/materialy.json', b64: b64text(JSON.stringify(mats, null, 1)) }]);
       return Promise.all(all.map(function(f){ return gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } }).then(function(b){ return { path: f.path, mode: '100644', type: 'blob', sha: b.sha }; }); }));
     }).then(function(news){
       var newPaths = {}; news.forEach(function(n){ newPaths[n.path] = 1; });
@@ -138,7 +154,7 @@ function commit(message, files, remove, removeDir){
 function repair(btn){
   btn.disabled = true; btn.textContent = 'Лагоджу…';
   commit('Виправлено назви файлів і список уроків', [], [])
-  .then(function(ix){ lessons = ix; listRender(); say('ok', 'Готово. Назви файлів виправлено, список уроків оновлено. Сайт оновиться за 1–2 хвилини.'); btn.textContent = 'Полагодити сайт'; btn.disabled = false; })
+  .then(function(ix){ lessons = ix; listRender(); matRender(); say('ok', 'Готово. Назви файлів виправлено, список уроків оновлено. Сайт оновиться за 1–2 хвилини.'); btn.textContent = 'Полагодити сайт'; btn.disabled = false; })
   .catch(function(e){ say('bad', 'Не вдалося: ' + E(e.message)); btn.textContent = 'Полагодити сайт'; btn.disabled = false; });
 }
 
@@ -167,14 +183,17 @@ function login(){
 }
 
 function main(){
-  app.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>Адмін: уроки</h1><div class="btns"><button class="small" id="fix">Полагодити сайт</button><button class="small" id="out">Вийти</button></div></div>' +
+  app.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>Адмін</h1><div class="btns"><a class="small" href="vchytel.html" style="text-decoration:none">Таблиця результатів</a><button class="small" id="fix">Полагодити сайт</button><button class="small" id="out">Вийти</button></div></div>' +
     '<p class="sub">Після збереження сайт оновлюється за 1–2 хвилини.</p><div id="msg" aria-live="polite"></div>' +
     '<section class="task"><h2>Додати новий урок</h2><div id="newform"></div></section>' +
-    '<section class="task"><h2>Наявні уроки</h2><div class="tabs2" id="ct"></div><div id="lst">Завантаження…</div></section>';
+    '<section class="task"><h2>Наявні уроки</h2><div class="tabs2" id="ct"></div><div id="lst">Завантаження…</div></section>' +
+    '<section class="task"><h2>Додати матеріал у розділ</h2><p class="sub">Планування, НМТ, окремі плани, практичні, військово-прикладні завдання, інтерактиви чи презентації, не прив’язані до уроку.</p><div id="matform"></div></section>' +
+    '<section class="task"><h2>Матеріали розділів</h2><div class="tabs2" id="st"></div><div id="mlst">Завантаження…</div></section>';
   document.getElementById('out').onclick = function(){ try { localStorage.removeItem(TK); } catch (e) {} token = ''; login(); };
   document.getElementById('fix').onclick = function(){ repair(this); };
   form(document.getElementById('newform'), null);
-  APP.load().then(function(all){ lessons = all; listRender(); });
+  matForm(document.getElementById('matform'));
+  APP.loadAll().then(function(D){ lessons = D.L; mats = D.M; listRender(); matRender(); });
 }
 
 function say(cls, html){ var m = document.getElementById('msg'); m.className = 'msg ' + cls; m.innerHTML = html; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -188,6 +207,7 @@ function form(box, l){
     '<label class="field">Номер уроку<input type="text" data-f="num" placeholder="27"></label>' +
     '<label class="field t">Дата<input type="text" data-f="date" placeholder="10.12.2026"></label>' +
     '<label class="field full">Тема уроку<input type="text" data-f="title" placeholder="Тканини"></label>' +
+    '<label class="field full">Розділ програми (необов’язково — уроки на сторінці класу групуються за ним)<input type="text" data-f="part" placeholder="Тема 7. Екологія"></label>' +
     '<label class="field full">Домашнє завдання<input type="text" data-f="hw" placeholder="Опрацювати § 7.1 (до 17.12.2026)"></label>' +
     '<label class="field full">Презентація — PDF<input type="file" data-f="pdf" accept=".pdf,application/pdf"></label>' +
     '<label class="field full">План уроку та інші файли (.docx, .pptx, .html)<input type="file" data-f="other" multiple accept=".doc,.docx,.odt,.ppt,.pptx,.html,.htm"></label>' +
@@ -197,7 +217,7 @@ function form(box, l){
       return '<li><span>' + E(f) + '</span><label><input type="checkbox" data-del="' + E(f) + '"> видалити</label></li>'; }).join('') + '</ul></div>' : '') +
     '<div class="full btns"><button class="big" data-f="save">' + (l ? 'Зберегти зміни' : 'Додати урок') + '</button>' + (l ? '<button class="small" data-f="cancel">Скасувати</button>' : '') + '</div></div>';
   var q = function(n){ return box.querySelector('[data-f="' + n + '"]'); };
-  q('cls').value = String(v.cls); q('num').value = v.num || ''; q('date').value = v.date || ''; q('title').value = v.title || ''; q('hw').value = v.hw || '';
+  q('cls').value = String(v.cls); q('num').value = v.num || ''; q('date').value = v.date || ''; q('title').value = v.title || ''; q('hw').value = v.hw || ''; q('part').value = v.part || '';
   q('link').value = deck ? deck.url : ''; q('control').checked = !!v.control;
   if (l) { q('cls').disabled = true; q('cancel').onclick = function(){ listRender(); }; }
   q('save').onclick = function(){
@@ -206,7 +226,7 @@ function form(box, l){
     var cls = l ? l.cls : +q('cls').value;
     var dir = l ? 'uroky/' + l.id : 'uroky/' + cls + '-klas/' + (num ? num.replace(/[^0-9a-zA-Z–-]/g, '') + '-' : '') + slug(title);
     if (!l && lessons.some(function(x){ return 'uroky/' + x.id === dir; })) dir += '-' + Date.now().toString(36).slice(-4);
-    var info = 'Номер: ' + num + '\nТема: ' + title + '\nДата: ' + q('date').value.trim() + '\nДомашнє: ' + q('hw').value.trim() + '\nПрезентація: ' + q('link').value.trim() + '\nКонтроль: ' + (q('control').checked ? 'так' : 'ні') + '\n';
+    var info = 'Номер: ' + num + '\nТема: ' + title + '\nДата: ' + q('date').value.trim() + '\nДомашнє: ' + q('hw').value.trim() + '\nПрезентація: ' + q('link').value.trim() + '\nКонтроль: ' + (q('control').checked ? 'так' : 'ні') + '\nРозділ: ' + q('part').value.trim() + '\n';
     (l ? l.links : []).filter(function(x){ return !/презентац/i.test(x.label); }).forEach(function(x){ info += x.label + ': ' + x.url + '\n'; });
     var picked = [].concat(Array.prototype.slice.call(q('pdf').files), Array.prototype.slice.call(q('other').files));
     var big = picked.filter(function(f){ return f.size > 50 * 1024 * 1024; });
@@ -223,6 +243,54 @@ function form(box, l){
     .catch(function(e){ q('save').disabled = false; q('save').textContent = l ? 'Зберегти зміни' : 'Додати урок';
       say('bad', 'Не вдалося зберегти: ' + E(e.message) + (e.status === 401 ? '. Ключ недійсний — натисніть «Вийти» і увійдіть знову.' : '')); });
   };
+}
+
+function today(){ var d = new Date(); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+function matForm(box){
+  box.innerHTML = '<div class="form">' +
+    '<label class="field full">Розділ<select data-m="sec">' + APP.MATSEC.map(function(x){ return '<option value="' + x[0] + '">' + E(x[1]) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="field">Клас<select data-m="cls"><option value="0">усі</option><option>9</option><option>10</option><option>11</option></select></label>' +
+    '<label class="field full" style="grid-column:2 / -1">Назва<input type="text" data-m="title" placeholder="Календарно-тематичне планування, ІІ семестр"></label>' +
+    '<label class="field full">Короткий опис (необов’язково)<input type="text" data-m="desc" placeholder="Для 10-А, 10-Б, 10-В"></label>' +
+    '<label class="field full">Файли (PDF, Word, PowerPoint, HTML-аркуш…)<input type="file" data-m="files" multiple></label>' +
+    '<div class="full btns"><button class="big" data-m="save">Додати матеріал</button></div></div>';
+  var q = function(n){ return box.querySelector('[data-m="' + n + '"]'); };
+  q('sec').value = curSec;
+  q('save').onclick = function(){
+    var title = q('title').value.trim(), sec = q('sec').value, cls = q('cls').value;
+    var picked = Array.prototype.slice.call(q('files').files);
+    if (!title) { say('bad', 'Вкажіть назву матеріалу.'); q('title').focus(); return; }
+    if (!picked.length) { say('bad', 'Оберіть хоча б один файл.'); return; }
+    var big = picked.filter(function(f){ return f.size > 50 * 1024 * 1024; });
+    if (big.length) { say('bad', 'Файл завеликий (понад 50 МБ): ' + E(big[0].name) + '.'); return; }
+    var dir = 'materialy/' + sec + '/' + cls + '-' + slug(title);
+    if (mats.some(function(m){ return m.base === dir; })) dir += '-' + Date.now().toString(36).slice(-4);
+    var info = 'Назва: ' + title + '\nКлас: ' + cls + '\nОпис: ' + q('desc').value.trim() + '\nДодано: ' + today() + '\n';
+    q('save').disabled = true; q('save').textContent = 'Зберігаю…'; say('info', 'Завантажую файли…');
+    Promise.all(picked.map(function(f){ return b64file(f).then(function(b){ return { path: dir + '/' + f.name.replace(/[\\/]/g, '_'), b64: b }; }); }))
+    .then(function(files){ files.push({ path: dir + '/info.txt', b64: b64text(info) }); return commit('Новий матеріал (' + APP.secName(sec) + '): ' + title, files, []); })
+    .then(function(ix){ lessons = ix; curSec = sec; say('ok', 'Додано. Матеріал з’явиться на сайті за 1–2 хвилини.'); matForm(box); matRender(); })
+    .catch(function(e){ q('save').disabled = false; q('save').textContent = 'Додати матеріал'; say('bad', 'Не вдалося зберегти: ' + E(e.message)); });
+  };
+}
+function matRender(){
+  var st = document.getElementById('st'), lst = document.getElementById('mlst');
+  st.innerHTML = APP.MATSEC.map(function(x){ var n = mats.filter(function(m){ return m.sec === x[0]; }).length;
+    return '<button aria-pressed="' + (x[0] === curSec) + '" data-s="' + x[0] + '">' + E(x[1]) + (n ? ' (' + n + ')' : '') + '</button>'; }).join('');
+  st.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ curSec = b.dataset.s; matRender(); }; });
+  var ms = mats.filter(function(m){ return m.sec === curSec; });
+  lst.innerHTML = ms.map(function(m, i){
+    return '<div class="admrow" style="grid-template-columns:1fr auto"><div><b>' + E(m.title) + '</b><div class="sub">' + E([m.cls ? m.cls + ' клас' : 'усі класи', m.files.join(', '), m.added].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="btns"><button class="small del" data-md="' + i + '">Видалити</button></div></div>';
+  }).join('') || '<p class="sub">У цьому розділі ще немає окремих матеріалів.</p>';
+  lst.querySelectorAll('[data-md]').forEach(function(b){ b.onclick = function(){
+    var m = ms[+b.dataset.md];
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно видалити?'; return; }
+    b.disabled = true; b.textContent = 'Видаляю…';
+    commit('Видалено матеріал: ' + m.title, [], [], m.base + '/')
+    .then(function(ix){ lessons = ix; matRender(); say('ok', 'Матеріал «' + E(m.title) + '» видалено.'); })
+    .catch(function(e){ b.disabled = false; b.textContent = 'Видалити'; say('bad', 'Не вдалося видалити: ' + E(e.message)); });
+  }; });
 }
 
 function listRender(){

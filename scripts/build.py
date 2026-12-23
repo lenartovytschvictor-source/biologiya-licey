@@ -14,7 +14,8 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, 'uroky')
 KEYS = {'номер': 'num', 'тема': 'title', 'дата': 'date', 'домашнє': 'hw', 'домашнє завдання': 'hw',
-        'презентація': 'link', 'посилання': 'link'}
+        'презентація': 'link', 'посилання': 'link', 'розділ': 'part', 'контроль': 'control',
+        'назва': 'title', 'клас': 'cls', 'опис': 'desc', 'додано': 'added'}
 
 
 def read_info(path):
@@ -69,6 +70,8 @@ if os.path.isdir(BASE):
                 'date': info.get('date', ''), 'hw': info.get('hw', ''),
                 'pdf': ext('.pdf'), 'docs': ext('.docx', '.doc', '.odt'), 'pptx': ext('.pptx', '.ppt'),
                 'sheets': ext('.html', '.htm'), 'links': info.get('links', []), 'sort': [key, ldir],
+                'part': info.get('part', ''),
+                'control': bool(re.match(r'^(так|yes|1|true|\+)', info.get('control', ''), re.I)),
             })
 
 lessons.sort(key=lambda l: (l['cls'], l['sort'][0], l['sort'][1]))
@@ -76,3 +79,35 @@ os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
 with open(os.path.join(ROOT, 'data', 'uroky.json'), 'w', encoding='utf-8') as f:
     json.dump(lessons, f, ensure_ascii=False, indent=1)
 print('Уроків знайдено:', len(lessons))
+
+
+# Окремі матеріали розділів: materialy/<розділ>/<папка>/ (файли + info.txt)
+mats = []
+MB = os.path.join(ROOT, 'materialy')
+if os.path.isdir(MB):
+    for sec in sorted(os.listdir(MB)):
+        spath = os.path.join(MB, sec)
+        if not os.path.isdir(spath):
+            continue
+        for d in sorted(os.listdir(spath)):
+            dpath = os.path.join(spath, d)
+            if not os.path.isdir(dpath) or d.startswith('.'):
+                continue
+            info = read_info(os.path.join(dpath, 'info.txt'))
+            files = sorted(f for f in os.listdir(dpath) if not f.startswith('.') and f != 'info.txt')
+            if not files:
+                continue
+            c = first_int(info.get('cls', ''))
+            if c is None:
+                c = first_int(d)
+            if c not in (9, 10, 11):
+                c = 0
+            added = info.get('added', '')
+            mats.append({'sec': sec, 'id': sec + '/' + d, 'base': 'materialy/' + sec + '/' + d, 'cls': c,
+                         'title': info.get('title') or re.sub(r'^\d+[\s._-]*', '', d).replace('-', ' '),
+                         'desc': info.get('desc', ''), 'added': added, 'files': files,
+                         'sort': (lambda m: int(m.group(3)) * 10000 + int(m.group(2)) * 100 + int(m.group(1)) if m else 0)(re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{4})', added))})
+mats.sort(key=lambda m: (m['sec'], m['cls'], m['sort']))
+with open(os.path.join(ROOT, 'data', 'materialy.json'), 'w', encoding='utf-8') as f:
+    json.dump(mats, f, ensure_ascii=False, indent=1)
+print('Матеріалів розділів:', len(mats))

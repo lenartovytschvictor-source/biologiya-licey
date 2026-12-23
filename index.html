@@ -3,36 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Біологія — уроки ліцею</title>
+<title>Біологія — освітній простір ліцею</title>
+<meta name="description" content="Уроки біології, презентації, робочі аркуші, практикум, планування та підготовка до НМТ.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div class="wrap">
-<h1>Уроки біології</h1>
-<p class="lead">Оберіть свій клас — там усі уроки по порядку: презентації, робочі аркуші, домашні завдання.</p>
+<section class="hero">
+<p class="eyebrow">Освітній простір з біології</p>
+<h1>Усе для уроків біології в одному місці</h1>
+<p class="lead">Презентації, робочі аркуші, практичні роботи, плани уроків, планування та підготовка до НМТ.</p>
+<div class="search"><input type="search" id="q" placeholder="Пошук: тема, урок, матеріал… (наприклад, мітоз)" aria-label="Пошук по сайту"></div>
+<div class="list sres" id="sres" aria-live="polite"></div>
+</section>
+<h2 class="sh">Оберіть клас</h2>
 <div class="classes" id="classes">
 <a class="ccard k9" href="klas.html?k=9"><span class="n">9</span><span class="t">клас</span><span class="s" id="c9"></span></a>
 <a class="ccard k10" href="klas.html?k=10"><span class="n">10</span><span class="t">клас</span><span class="s" id="c10"></span></a>
 <a class="ccard k11" href="klas.html?k=11"><span class="n">11</span><span class="t">клас</span><span class="s" id="c11"></span></a>
 </div>
-<section class="recent"><h2>Останні уроки</h2><div class="list" id="recent"></div></section>
-<footer><a href="admin.html">Вхід для вчителя</a> · <a href="vchytel.html">Таблиця результатів</a></footer>
+<h2 class="sh">Розділи</h2>
+<div class="tiles" id="tiles"></div>
+<section class="recent"><h2 class="sh">Нове на сайті</h2><div class="list" id="recent"><p class="note">Завантаження…</p></div></section>
 </div>
 <script src="assets/app.js"></script>
 <script>
-APP.bar();
-APP.load().then(function(all){
-  [9,10,11].forEach(function(k){
-    var n = all.filter(function(l){ return l.cls === k; }).length;
-    document.getElementById('c' + k).textContent = n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'урок' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'уроки' : 'уроків');
-  });
-  var last = [9,10,11].map(function(k){ var c = all.filter(function(l){ return l.cls === k; }); return c[c.length - 1]; }).filter(Boolean);
-  document.getElementById('recent').innerHTML = last.map(function(l){
-    return '<a class="row" href="urok.html?id=' + encodeURIComponent(l.id) + '">' + APP.numBox(l) +
-      '<div><div class="tt">' + APP.esc(l.title) + '</div><div class="dd">' + l.cls + ' клас' + (l.date ? ' · ' + APP.esc(l.date) : '') + '</div></div><span class="go">›</span></a>';
+APP.bar('home'); APP.foot();
+var E = APP.esc;
+APP.loadAll().then(function(D){
+  var all = D.L;
+  [9,10,11].forEach(function(k){ document.getElementById('c' + k).textContent = APP.plural(all.filter(function(l){ return l.cls === k; }).length, 'урок', 'уроки', 'уроків'); });
+  document.getElementById('tiles').innerHTML = APP.SEC.map(function(s){
+    var n = APP.collect(s.id, D).length;
+    return '<a class="tile" href="rozdil.html?r=' + s.id + '"><span class="ic" aria-hidden="true">' + s.ic + '</span><span class="tt">' + s.t + '</span><span class="dd">' + s.d + '</span><span class="cnt">' + APP.plural(n, 'матеріал', 'матеріали', 'матеріалів') + '</span></a>';
   }).join('');
-}).catch(function(){ document.getElementById('recent').innerHTML = '<p class="note">Не вдалося завантажити список уроків. Оновіть сторінку.</p>'; });
+  // Нове: уроки з найпізнішою датою; якщо дат немає — останній урок кожного класу
+  var dated = all.filter(function(l){ return APP.parseDate(l.date); }).sort(function(a, b){ return APP.parseDate(b.date) - APP.parseDate(a.date); });
+  var last = dated.length >= 3 ? dated.slice(0, 6) : [9,10,11].map(function(k){ var c = all.filter(function(l){ return l.cls === k; }); return c[c.length - 1]; }).filter(Boolean);
+  var rows = last.map(function(l){
+    return '<a class="row" href="urok.html?id=' + encodeURIComponent(l.id) + '">' + APP.numBox(l) +
+      '<div><div class="tt">' + E(l.title) + '</div><div class="dd">' + l.cls + ' клас' + (l.date ? ' · ' + E(l.date) : '') + '</div></div><span class="go">›</span></a>';
+  });
+  D.M.slice().sort(function(a, b){ return b.sort - a.sort; }).slice(0, 3).forEach(function(m){
+    rows.push('<a class="row" href="rozdil.html?r=' + (m.sec === 'viiskovyi' ? 'praktykum' : m.sec) + '#m-' + encodeURIComponent(m.id) + '"><div class="num empty" style="font-size:26px">' + ((APP.SEC.filter(function(x){ return x.id === (m.sec === 'viiskovyi' ? 'praktykum' : m.sec); })[0] || {}).ic || '📄') + '</div>' +
+      '<div><div class="tt">' + E(m.title) + '</div><div class="dd">' + (m.cls ? m.cls + ' клас · ' : '') + E(APP.secName(m.sec)) + '</div></div><span class="go">›</span></a>');
+  });
+  document.getElementById('recent').innerHTML = rows.join('') || '<p class="note">Поки що порожньо.</p>';
+  var q = document.getElementById('q'), sres = document.getElementById('sres');
+  q.addEventListener('input', function(){
+    var r = APP.searchAll(D, q.value);
+    sres.innerHTML = q.value.trim().length < 2 ? '' : (r.length ? r.map(function(x){ return '<a class="row slim" href="' + x.h + '"><div><div class="tt">' + E(x.t) + '</div><div class="dd">' + E(x.s) + '</div></div><span class="go">›</span></a>'; }).join('') : '<p class="note">Нічого не знайдено.</p>');
+  });
+}).catch(function(){ document.getElementById('recent').innerHTML = '<p class="note">Не вдалося завантажити дані. Оновіть сторінку.</p>'; });
 </script>
 </body>
 </html>
