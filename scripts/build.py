@@ -100,7 +100,7 @@ if os.path.isdir(MB):
             c = first_int(info.get('cls', ''))
             if c is None:
                 c = first_int(d)
-            if c not in (9, 10, 11):
+            if c not in (8, 9, 10, 11):
                 c = 0
             added = info.get('added', '')
             mats.append({'sec': sec, 'id': sec + '/' + d, 'base': 'materialy/' + sec + '/' + d, 'cls': c,

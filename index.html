@@ -19,6 +19,7 @@
 </section>
 <h2 class="sh">Оберіть клас</h2>
 <div class="classes" id="classes">
+<a class="ccard k8" href="klas.html?k=8"><span class="n">8</span><span class="t">клас</span><span class="s" id="c8"></span></a>
 <a class="ccard k9" href="klas.html?k=9"><span class="n">9</span><span class="t">клас</span><span class="s" id="c9"></span></a>
 <a class="ccard k10" href="klas.html?k=10"><span class="n">10</span><span class="t">клас</span><span class="s" id="c10"></span></a>
 <a class="ccard k11" href="klas.html?k=11"><span class="n">11</span><span class="t">клас</span><span class="s" id="c11"></span></a>
@@ -33,14 +34,14 @@ APP.bar('home'); APP.foot();
 var E = APP.esc;
 APP.loadAll().then(function(D){
   var all = D.L;
-  [9,10,11].forEach(function(k){ document.getElementById('c' + k).textContent = APP.plural(all.filter(function(l){ return l.cls === k; }).length, 'урок', 'уроки', 'уроків'); });
+  [8,9,10,11].forEach(function(k){ document.getElementById('c' + k).textContent = APP.plural(all.filter(function(l){ return l.cls === k; }).length, 'урок', 'уроки', 'уроків'); });
   document.getElementById('tiles').innerHTML = APP.SEC.map(function(s){
     var n = APP.collect(s.id, D).length;
     return '<a class="tile" href="rozdil.html?r=' + s.id + '"><span class="ic" aria-hidden="true">' + s.ic + '</span><span class="tt">' + s.t + '</span><span class="dd">' + s.d + '</span><span class="cnt">' + APP.plural(n, 'матеріал', 'матеріали', 'матеріалів') + '</span></a>';
   }).join('');
   // Нове: уроки з найпізнішою датою; якщо дат немає — останній урок кожного класу
   var dated = all.filter(function(l){ return APP.parseDate(l.date); }).sort(function(a, b){ return APP.parseDate(b.date) - APP.parseDate(a.date); });
-  var last = dated.length >= 3 ? dated.slice(0, 6) : [9,10,11].map(function(k){ var c = all.filter(function(l){ return l.cls === k; }); return c[c.length - 1]; }).filter(Boolean);
+  var last = dated.length >= 3 ? dated.slice(0, 6) : [8,9,10,11].map(function(k){ var c = all.filter(function(l){ return l.cls === k; }); return c[c.length - 1]; }).filter(Boolean);
   var rows = last.map(function(l){
     return '<a class="row" href="urok.html?id=' + encodeURIComponent(l.id) + '">' + APP.numBox(l) +
       '<div><div class="tt">' + E(l.title) + '</div><div class="dd">' + l.cls + ' клас' + (l.date ? ' · ' + E(l.date) : '') + '</div></div><span class="go">›</span></a>';

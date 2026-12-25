@@ -27,7 +27,7 @@ document.getElementById('cr').textContent = S.t;
 document.getElementById('h').innerHTML = '<span aria-hidden="true">' + S.ic + '</span> ' + E(S.t);
 document.getElementById('d').textContent = S.d;
 document.title = S.t + ' — біологія';
-var cls = [9, 10, 11].indexOf(parseInt(APP.param('k'), 10)) >= 0 ? parseInt(APP.param('k'), 10) : 0, items = [];
+var cls = [8, 9, 10, 11].indexOf(parseInt(APP.param('k'), 10)) >= 0 ? parseInt(APP.param('k'), 10) : 0, items = [];
 function draw(){
   var q = document.getElementById('q').value.trim().toLowerCase();
   var it = items.filter(function(x){ return (!cls || x.cls === cls || !x.cls) && (!q || (x.title + ' ' + (x.desc || '')).toLowerCase().indexOf(q) >= 0); });
@@ -47,7 +47,7 @@ function draw(){
 APP.loadAll().then(function(D){
   items = APP.collect(r, D).sort(function(a, b){ return (a.sort[0] - b.sort[0]) || (a.sort[1] - b.sort[1]); });
   var tabs = document.getElementById('tabs');
-  tabs.innerHTML = [0, 9, 10, 11].map(function(k){ return '<button data-k="' + k + '" aria-pressed="' + (k === cls) + '">' + (k ? k + ' клас' : 'Усі') + '</button>'; }).join('');
+  tabs.innerHTML = [0, 8, 9, 10, 11].map(function(k){ return '<button data-k="' + k + '" aria-pressed="' + (k === cls) + '">' + (k ? k + ' клас' : 'Усі') + '</button>'; }).join('');
   tabs.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ cls = +b.dataset.k; tabs.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); draw(); }; });
   document.getElementById('q').addEventListener('input', draw);
   draw();
