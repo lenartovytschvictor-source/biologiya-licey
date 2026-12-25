@@ -1,6 +1,19 @@
 [
  {
   "sec": "planuvannia",
+  "id": "planuvannia/0-adaptovana-prohrama-8-9-klasy",
+  "base": "materialy/planuvannia/0-adaptovana-prohrama-8-9-klasy",
+  "cls": 0,
+  "title": "Адаптована програма 8–9 класи",
+  "desc": "",
+  "added": "25.12.2026",
+  "files": [
+   "Адаптована_програма_Біологія_8-9_клас_НУШ_Соболь_70_год.docx"
+  ],
+  "sort": 20261225
+ },
+ {
+  "sec": "planuvannia",
   "id": "planuvannia/8-kalendarno-tematychne-planuvannia-i-ii-s",
   "base": "materialy/planuvannia/8-kalendarno-tematychne-planuvannia-i-ii-s",
   "cls": 8,
