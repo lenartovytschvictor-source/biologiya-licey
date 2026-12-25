@@ -1,6 +1,19 @@
 [
  {
   "sec": "planuvannia",
+  "id": "planuvannia/8-kalendarno-tematychne-planuvannia-i-ii-s",
+  "base": "materialy/planuvannia/8-kalendarno-tematychne-planuvannia-i-ii-s",
+  "cls": 8,
+  "title": "Календарно-тематичне планування, I-II семестри",
+  "desc": "",
+  "added": "25.12.2026",
+  "files": [
+   "КТП_Біологія_8_клас_2026-2027_І-ІІ_семестр.docx"
+  ],
+  "sort": 20261225
+ },
+ {
+  "sec": "planuvannia",
   "id": "planuvannia/9-kalendarno-tematychne-planuvannia-i-ii-s",
   "base": "materialy/planuvannia/9-kalendarno-tematychne-planuvannia-i-ii-s",
   "cls": 9,
