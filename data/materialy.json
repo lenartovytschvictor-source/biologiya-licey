@@ -37,5 +37,18 @@
    "КТП_Біологія_9-Г_2026-2027_І-ІІ_семестр.docx"
   ],
   "sort": 20261225
+ },
+ {
+  "sec": "viiskovyi",
+  "id": "viiskovyi/9-robochyi-zoshyt-z-biolohii",
+  "base": "materialy/viiskovyi/9-robochyi-zoshyt-z-biolohii",
+  "cls": 9,
+  "title": "Робочий зошит з біології.",
+  "desc": "9 клас. І семестр.",
+  "added": "26.12.2026",
+  "files": [
+   "Робочий_зошит_Біологія_9_клас_І_семестр.docx"
+  ],
+  "sort": 20261226
  }
 ]
